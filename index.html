@@ -90,7 +90,7 @@
 <div class="wrap">
   <div id="lagNoticeBox" class="lag-notice" style="display:none;">
     <div style="font-weight:700; color:#fbbf24; font-size:14px;">⚠️ Thông báo hệ thống</div>
-    <div style="font-size:13px; margin-top:3px;">Bấm mua nhận key tự động ngay lập tức.</div>
+    <div style="font-size:13px; margin-top:3px;">Web hơi lag, khi nào thấy trong kho có key mới mua.</div>
     <div>
       <a class="lag-free-link" href="https://zalo.me/g/oz94yupjliwjb42fkrnr" target="_blank" rel="noopener noreferrer">
         🎁 Free key mỗi ngày: https://zalo.me/g/oz94yupjliwjb42fkrnr
@@ -456,7 +456,7 @@
     signOut, onAuthStateChanged, updatePassword, EmailAuthProvider, reauthenticateWithCredential
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
-    getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
+    getFirestore, doc, setDoc, updateDoc, addDoc, deleteDoc,
     collection, getDocs, query, where, limit, serverTimestamp, runTransaction, writeBatch, onSnapshot
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -639,6 +639,43 @@
     }
   }
 
+  function updateStockBadgesUI() {
+    const bulkBadge = document.getElementById("bulkStockBadge");
+    const ctvBadge = document.getElementById("ctvStockBadge");
+    if (bulkBadge) bulkBadge.textContent = "Kho sỉ: " + (stockMap[BULK_PRODUCT_ID] || 0) + " key";
+    if (ctvBadge) ctvBadge.textContent = "Kho CTV: " + (stockMap[CTV_PRODUCT_ID] || 0) + " key";
+  }
+
+  async function refreshStockSnapshotOnce() {
+    const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false)));
+    const counts = {};
+    const seenByProd = {};
+    const expiredRefs = [];
+    unsoldSnap.forEach(function (d) {
+      const kd = d.data();
+      if (isExpiredKey(kd)) {
+        expiredRefs.push(d.ref);
+        return;
+      }
+      const pid = kd.productId || "";
+      const code = String(kd.code || "").trim();
+      if (!code) return;
+      if (!seenByProd[pid]) seenByProd[pid] = new Set();
+      if (!seenByProd[pid].has(code)) {
+        seenByProd[pid].add(code);
+        counts[pid] = (counts[pid] || 0) + 1;
+      }
+    });
+    stockMap = counts;
+    updateStockBadgesUI();
+    renderProductsUI();
+    if (expiredRefs.length) {
+      const batch = writeBatch(db);
+      expiredRefs.slice(0, 100).forEach(function (ref) { batch.delete(ref); });
+      batch.commit().catch(function () {});
+    }
+  }
+
   function startRealtimeCatalog() {
     onSnapshot(collection(db, "products"), function (prodSnap) {
       const nextList = [];
@@ -654,30 +691,7 @@
       productsCache = nextList;
       renderProductsUI();
     });
-
-    onSnapshot(query(collection(db, "keys"), where("sold", "==", false)), function (unsoldSnap) {
-      const counts = {};
-      const seenByProd = {};
-      unsoldSnap.forEach(function (d) {
-        const kd = d.data();
-        if (isExpiredKey(kd)) return;
-        const pid = kd.productId || "";
-        const code = String(kd.code || "").trim();
-        if (!code) return;
-        if (!seenByProd[pid]) seenByProd[pid] = new Set();
-        if (!seenByProd[pid].has(code)) {
-          seenByProd[pid].add(code);
-          counts[pid] = (counts[pid] || 0) + 1;
-        }
-      });
-      stockMap = counts;
-
-      const bulkBadge = document.getElementById("bulkStockBadge");
-      const ctvBadge = document.getElementById("ctvStockBadge");
-      if (bulkBadge) bulkBadge.textContent = "Kho sỉ: " + (stockMap[BULK_PRODUCT_ID] || 0) + " key";
-      if (ctvBadge) ctvBadge.textContent = "Kho CTV: " + (stockMap[CTV_PRODUCT_ID] || 0) + " key";
-      renderProductsUI();
-    });
+    refreshStockSnapshotOnce().catch(function () {});
   }
 
   function renderProductsUI() {
@@ -715,13 +729,12 @@
     updateSelectedPkgSummary();
   }
 
-  // Bấm mua phát chạy ngay, giới hạn chờ tối đa 6s để không bao giờ kẹt nút
   async function purchaseKeysFastAtomic({ productId, productTitle, qty, unitPrice, errId, afterSuccessFn }) {
     if (isPurchasing) return;
     const curUser = auth.currentUser;
     if (!curUser) return requireLoginAction(errId, "Vui lòng đăng nhập để mua key.");
     if (qty > MAX_KEYS_PER_TX) {
-      return showErr("Mỗi lần mua tối đa " + MAX_KEYS_PER_TX + " key để tránh trùng lặp.", errId);
+      return showErr("Mỗi lần mua tối đa " + MAX_KEYS_PER_TX + " key.", errId);
     }
 
     const totalPrice = qty * unitPrice;
@@ -733,18 +746,18 @@
     setBuyButtonsBusy(true, "⏳ Đang xuất " + qty + " key...");
 
     let released = false;
-    const releaseLock = function (timeoutErrMsg) {
+    const releaseLock = function (msg) {
       if (released) return;
       released = true;
       clearTimeout(watchdog);
       isPurchasing = false;
       setBuyButtonsBusy(false);
-      if (timeoutErrMsg) showErr(timeoutErrMsg, errId);
+      if (msg) showErr(msg, errId);
     };
 
     const watchdog = setTimeout(function () {
       releaseLock("Mạng phản hồi chậm, đã tự mở nút — vui lòng bấm mua lại.");
-    }, 6000);
+    }, 9000);
 
     try {
       const fastSnap = await getDocs(
@@ -752,68 +765,58 @@
           collection(db, "keys"),
           where("productId", "==", productId),
           where("sold", "==", false),
-          limit(qty + 4)
+          limit(qty + 3)
         )
       );
 
-      const candidateDocs = [];
-      const seenCodes = new Set();
+      const candidateRefs = [];
       fastSnap.forEach(function (d) {
         const kd = d.data();
-        if (isExpiredKey(kd)) return;
-        const c = String(kd.code || "").trim();
-        if (c && !seenCodes.has(c)) {
-          seenCodes.add(c);
-          candidateDocs.push(d);
-        }
+        if (!isExpiredKey(kd) && String(kd.code || "").trim()) candidateRefs.push(d.ref);
       });
 
-      if (candidateDocs.length < qty) {
-        throw new Error("Kho hiện chỉ còn " + candidateDocs.length + " key chưa bán.");
+      if (candidateRefs.length < qty) {
+        throw new Error("Kho hiện chỉ còn " + candidateRefs.length + " key chưa bán.");
       }
 
       const userRef = doc(db, "users", curUser.uid);
       const txResult = await runTransaction(db, async function (tx) {
         const userSnap = await tx.get(userRef);
-        if (!userSnap.exists()) throw new Error("Không tìm thấy tài khoản người dùng.");
+        if (!userSnap.exists()) throw new Error("Không tìm thấy tài khoản.");
         const uData = userSnap.data();
         const serverBal = Number(uData.balance || 0);
         if (serverBal < totalPrice) {
           throw new Error("Số dư không đủ! Cần " + totalPrice.toLocaleString("vi-VN") + "đ.");
         }
 
-        const keySnaps = await Promise.all(candidateDocs.map(function (d) { return tx.get(d.ref); }));
-        const selectedSnaps = [];
-        const uniqueSelected = new Set();
-
-        for (let i = 0; i < keySnaps.length; i++) {
-          if (selectedSnaps.length >= qty) break;
-          const ks = keySnaps[i];
-          if (!ks || !ks.exists()) continue;
+        const picked = [];
+        const seen = new Set();
+        for (let i = 0; i < candidateRefs.length && picked.length < qty; i++) {
+          const ks = await tx.get(candidateRefs[i]);
+          if (!ks.exists()) continue;
           const kd = ks.data();
-          if (kd.sold === true || isExpiredKey(kd)) continue;
           const code = String(kd.code || "").trim();
-          if (!code || uniqueSelected.has(code)) continue;
-          uniqueSelected.add(code);
-          selectedSnaps.push({ snap: ks, code });
+          if (kd.sold === true || isExpiredKey(kd) || !code || seen.has(code)) continue;
+          seen.add(code);
+          picked.push({ ref: ks.ref, code });
         }
 
-        if (selectedSnaps.length < qty) {
-          throw new Error("Key vừa có người mua trước, vui lòng bấm mua lại.");
+        if (picked.length < qty) {
+          throw new Error("Key vừa có người mua trước, bấm mua lại nhé.");
         }
 
         const nextBalance = serverBal - totalPrice;
         const nowText = new Date().toLocaleString("vi-VN");
-        const boughtCodes = selectedSnaps.map(function (x) { return x.code; });
+        const boughtCodes = picked.map(function (x) { return x.code; });
 
-        for (let i = 0; i < selectedSnaps.length; i++) {
-          tx.update(selectedSnaps[i].snap.ref, {
+        picked.forEach(function (item) {
+          tx.update(item.ref, {
             sold: true,
             buyerId: curUser.uid,
             buyerEmail: curUser.email,
             soldAt: serverTimestamp()
           });
-        }
+        });
 
         tx.update(userRef, {
           balance: nextBalance,
@@ -821,8 +824,7 @@
           totalKeys: Number(uData.totalKeys || 0) + qty
         });
 
-        const orderRef = doc(collection(db, "orders"));
-        tx.set(orderRef, {
+        tx.set(doc(collection(db, "orders")), {
           userId: curUser.uid,
           buyerEmail: curUser.email,
           productId,
@@ -839,12 +841,15 @@
       if (released) return;
       releaseLock();
 
-      const joinedKeys = txResult.boughtCodes.join("\n");
       currentBalance = txResult.nextBalance;
       document.getElementById("statBalance").textContent = currentBalance.toLocaleString("vi-VN") + "đ";
+      if (typeof stockMap[productId] === "number") {
+        stockMap[productId] = Math.max(0, stockMap[productId] - qty);
+        updateStockBadgesUI();
+        renderProductsUI();
+      }
       showMsg("Mua thành công " + productTitle + " (" + totalPrice.toLocaleString("vi-VN") + "đ)!", errId);
-      openKeyModal(productTitle, joinedKeys, txResult.nowText);
-
+      openKeyModal(productTitle, txResult.boughtCodes.join("\n"), txResult.nowText);
       if (typeof afterSuccessFn === "function") afterSuccessFn();
 
       addDoc(collection(db, "balance_logs"), {
@@ -1355,6 +1360,7 @@
     keysSnap.forEach(function (d) { batch.delete(d.ref); });
     batch.delete(doc(db, "products", productId));
     await batch.commit();
+    await refreshStockSnapshotOnce();
     showMsg("Đã xóa gói thành công.", "adminImportFeedback");
   };
 
@@ -1385,7 +1391,7 @@
 
     document.getElementById(inputId).value = "";
     showMsg("Đã nhập " + toAdd.length + " key mới vào " + labelDesc + (skippedCount > 0 ? (" (bỏ qua " + skippedCount + " key trùng)") : "") + "!", fbId);
-    await window.onOpenAdminTab();
+    await Promise.all([refreshStockSnapshotOnce(), window.onOpenAdminTab()]);
   }
 
   window.importKeys = async function () {
@@ -1429,7 +1435,7 @@
   window.deleteKey = async function (keyDocId, keyCode, scope) {
     if (!isAdmin() || !confirm("Xóa key \"" + (keyCode || keyDocId) + "\"?")) return;
     await deleteDoc(doc(db, "keys", keyDocId));
-    await window.onOpenAdminTab();
+    await Promise.all([refreshStockSnapshotOnce(), window.onOpenAdminTab()]);
   };
 
   window.filterAdminKeys = function (scope) {
@@ -1462,7 +1468,7 @@
     checked.forEach(function (cb) { batch.delete(doc(db, "keys", cb.value)); });
     await batch.commit();
     showMsg("Đã xóa " + checked.length + " key.", fbMap[scope]);
-    await window.onOpenAdminTab();
+    await Promise.all([refreshStockSnapshotOnce(), window.onOpenAdminTab()]);
   };
 
   window.onOpenAdminTab = async function () {
