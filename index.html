@@ -222,13 +222,13 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 style="margin:0;">📦 Mua Tùy Chọn (400đ/key)</h2>
+          <h2 style="margin:0;">📦 Mua Tùy Chọn (500đ/key)</h2>
           <span id="bulkStockBadge" style="font-size:12px; background:#1e293b; padding:4px 8px; border-radius:8px; color:#38bdf8;">Kho sỉ: 0 key</span>
         </div>
         <div style="font-size:12.5px; color:#94a3b8; margin-top:6px;">
-          Tối thiểu 20 key • Thành tiền: <b id="bulkCalcText" style="color:#38bdf8;">0đ</b>
+          Tối đa 20 key/lần • Thành tiền: <b id="bulkCalcText" style="color:#38bdf8;">0đ</b>
         </div>
-        <input id="bulkQtyInput" type="number" min="20" step="1" placeholder="Nhập số lượng key (VD: 20)" oninput="updateBulkCalc()" />
+        <input id="bulkQtyInput" type="number" min="1" max="20" step="1" placeholder="Nhập số lượng key (tối đa 20)" oninput="updateBulkCalc()" />
         <button id="buyBulkBtn" class="green" onclick="buyBulkKeys()">Mua tùy chọn</button>
         <div id="bulkFeedback" class="err"></div>
       </div>
@@ -338,7 +338,7 @@
         <div id="adminKeysList"></div>
 
         <div class="item" style="margin-top:16px; border-color:#22c55e;">
-          <h3 style="color:#4ade80;">4. Kho Mua tùy chọn (400đ/key) — Còn: <span id="adminBulkStockText">0 key</span></h3>
+          <h3 style="color:#4ade80;">4. Kho Mua tùy chọn (500đ/key — tối đa 20 key) — Còn: <span id="adminBulkStockText">0 key</span></h3>
           <textarea id="bulkKeysTextarea" rows="4" placeholder="KEY-SI-001&#10;KEY-SI-002"></textarea>
           <button class="green" onclick="importBulkKeys()">Nhập Key vào kho Tùy chọn</button>
           <input id="bulkSearchInput" type="text" placeholder="Tìm key trong kho Tùy chọn..." oninput="filterAdminKeys('bulk')" />
@@ -474,8 +474,9 @@
   const ROOT_ADMIN_EMAIL = "htheanh817@gmail.com";
   const INTERNAL_DOMAIN = "htheanh.shop";
   const BULK_PRODUCT_ID = "bulk_400";
-  const BULK_MIN_QTY = 20;
-  const BULK_UNIT_PRICE = 400;
+  const BULK_MIN_QTY = 1;
+  const BULK_MAX_QTY = 20;
+  const BULK_UNIT_PRICE = 500;
   const CTV_PRODUCT_ID = "ctv_330";
   const CTV_UNIT_PRICE = 330;
   const KEY_TTL_DAYS = 30;
@@ -622,7 +623,6 @@
     const lines = normalizeKeysLines(keyCodeStr);
     return lines ? lines.split("\n").length : 0;
   }
-
   function setBuyButtonsBusy(busy, labelText) {
     const pkgBtn = document.getElementById("buySelectedPkgBtn");
     const bulkBtn = document.getElementById("buyBulkBtn");
@@ -731,6 +731,18 @@
     updateSelectedPkgSummary();
   }
 
+  function formatFriendlyBuyError(err) {
+    const raw = err && err.message ? String(err.message) : String(err || "");
+    const low = raw.toLowerCase();
+    if (low.includes("permission") || low.includes("insufficient")) {
+      return "Lỗi quyền truy cập dữ liệu Firestore — kiểm tra lại rules của users/keys/orders.";
+    }
+    if (low.includes("network") || low.includes("failed to fetch") || low.includes("timeout") || low.includes("unavailable")) {
+      return "Đường truyền tới máy chủ đang chập chờn — vui lòng thử lại sau vài giây.";
+    }
+    return raw || "Không thể hoàn tất giao dịch lúc này.";
+  }
+
   async function purchaseKeysFastAtomic({ productId, productTitle, qty, unitPrice, errId, afterSuccessFn }) {
     if (isPurchasing) return;
     const curUser = auth.currentUser;
@@ -758,8 +770,8 @@
     };
 
     const watchdog = setTimeout(function () {
-      releaseLock("Mạng phản hồi chậm, đã tự mở nút — vui lòng bấm mua lại.");
-    }, 9000);
+      releaseLock("Đang xử lý lâu hơn dự kiến (quá 20s), đã mở lại nút — kiểm tra Key Của Tôi trước khi bấm mua lại.");
+    }, 20000);
 
     try {
       const fastSnap = await getDocs(
@@ -767,14 +779,19 @@
           collection(db, "keys"),
           where("productId", "==", productId),
           where("sold", "==", false),
-          limit(qty + 3)
+          limit(Math.min(MAX_KEYS_PER_TX, qty * 2 + 4))
         )
       );
 
       const candidateRefs = [];
+      const preSeen = new Set();
       fastSnap.forEach(function (d) {
         const kd = d.data();
-        if (!isExpiredKey(kd) && String(kd.code || "").trim()) candidateRefs.push(d.ref);
+        const code = String(kd.code || "").trim();
+        if (!isExpiredKey(kd) && code && !preSeen.has(code)) {
+          preSeen.add(code);
+          candidateRefs.push(d.ref);
+        }
       });
 
       if (candidateRefs.length < qty) {
@@ -866,10 +883,11 @@
     } catch (e) {
       if (!released) {
         releaseLock();
-        showErr(e && e.message ? e.message : String(e), errId);
+        showErr(formatFriendlyBuyError(e), errId);
       }
     }
   }
+
   function syncAdminAccessUI() {
     const adminTabBtn = document.getElementById("tabBtn_admin");
     const adminPanel = document.getElementById("tabPanel_admin");
@@ -969,7 +987,7 @@
     const calcEl = document.getElementById("bulkCalcText");
     document.getElementById("bulkFeedback").style.display = "none";
     if (!Number.isFinite(qty) || qty <= 0) { calcEl.textContent = "0đ"; return; }
-    calcEl.textContent = (qty * BULK_UNIT_PRICE).toLocaleString("vi-VN") + "đ" + (qty < BULK_MIN_QTY ? " (cần từ 20 key)" : "");
+    calcEl.textContent = (qty * BULK_UNIT_PRICE).toLocaleString("vi-VN") + "đ" + (qty > BULK_MAX_QTY ? " (tối đa 20 key)" : "");
   };
 
   window.updateCtvCalc = function () {
@@ -1004,11 +1022,13 @@
     const errId = "bulkFeedback";
     if (!requireLoginAction(errId, "Vui lòng đăng nhập để mua key tùy chọn.")) return;
     const qty = Number(document.getElementById("bulkQtyInput").value);
-    if (!Number.isInteger(qty) || qty < BULK_MIN_QTY) return showErr("Vui lòng nhập số lượng nguyên từ " + BULK_MIN_QTY + " key trở lên.", errId);
+    if (!Number.isInteger(qty) || qty < BULK_MIN_QTY || qty > BULK_MAX_QTY) {
+      return showErr("Vui lòng nhập số lượng nguyên từ " + BULK_MIN_QTY + " đến " + BULK_MAX_QTY + " key.", errId);
+    }
 
     await purchaseKeysFastAtomic({
       productId: BULK_PRODUCT_ID,
-      productTitle: "Gói tùy chọn " + qty + " key (400đ/key)",
+      productTitle: "Gói tùy chọn " + qty + " key (500đ/key)",
       qty,
       unitPrice: BULK_UNIT_PRICE,
       errId,
@@ -1120,7 +1140,6 @@
       return `<div class="item"><div style="display:flex; justify-content:space-between; gap:8px;"><b>${item.productName}</b><span style="color:#facc15; font-weight:700;">${item.price.toLocaleString("vi-VN")}đ</span></div><div style="font-size:12px; color:#94a3b8; margin-top:4px;">🕒 ${item.timeStr}</div><div class="key-box">${item.keyStr}</div><button class="green" style="width:auto; margin:8px 0 0; padding:6px 12px; font-size:12.5px;" onclick="copyOrderKey('${encodeURIComponent(item.keyStr)}')">📋 Copy Key</button></div>`;
     }).join("");
   };
-
   window.loadBalanceHistory = async function () {
     const el = document.getElementById("balanceHistoryList");
     if (!el) return;
