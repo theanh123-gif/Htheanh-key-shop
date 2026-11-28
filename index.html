@@ -33,6 +33,7 @@
     .header-btns { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
     .header-btns::-webkit-scrollbar { display: none; }
     .header-btns button { width: auto; flex: 1; white-space: nowrap; margin: 0; padding: 8px 10px; font-size: 12.5px; border-radius: 9px; }
+
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .stat-box { background: #131722; border: 1px solid #22283a; border-radius: 12px; padding: 12px; position: relative; min-width: 0; }
     .stat-label { font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
@@ -621,6 +622,7 @@
     const lines = normalizeKeysLines(keyCodeStr);
     return lines ? lines.split("\n").length : 0;
   }
+
   function setBuyButtonsBusy(busy, labelText) {
     const pkgBtn = document.getElementById("buySelectedPkgBtn");
     const bulkBtn = document.getElementById("buyBulkBtn");
@@ -1031,7 +1033,6 @@
       afterSuccessFn: function () { document.getElementById("ctvQtyInput").value = ""; window.updateCtvCalc(); }
     });
   };
-
   window.registerUser = async function () {
     clearInlineFeedbacks();
     const rawName = document.getElementById("emailInput").value.trim();
@@ -1192,6 +1193,7 @@
       el.innerHTML = "<div style='color:#94a3b8; font-size:13px;'>Không tải được bảng xếp hạng.</div>";
     }
   };
+
   async function findUserDocByInput(rawTarget) {
     const usersSnap = await getDocs(collection(db, "users"));
     const cleanInput = String(rawTarget || "").trim().toLowerCase();
@@ -1282,7 +1284,6 @@
     await window.loadCtvList();
     showMsg(makeCtv ? ("Đã thêm \"" + label + "\" làm CTV!") : ("Đã gỡ quyền CTV của \"" + label + "\"."), "adminCtvFeedback");
   };
-
   window.adminAddBalance = async function () {
     clearInlineFeedbacks();
     if (!isAdmin()) return showErr("Chỉ admin mới có quyền cộng số dư.", "adminBalFeedback");
@@ -1406,13 +1407,31 @@
     await importUniqueKeysBatch(CTV_PRODUCT_ID, document.getElementById("ctvKeysTextarea").value, "ctvKeysTextarea", "adminCtvStockFeedback", "kho CTV");
   };
 
+  function getUniqueAdminKeys(docsList) {
+    const seen = new Set();
+    const uniqueDocs = [];
+    for (let i = 0; i < docsList.length; i++) {
+      const code = String(docsList[i].data().code || "").trim();
+      if (!code || seen.has(code)) continue;
+      seen.add(code);
+      uniqueDocs.push(docsList[i]);
+    }
+    return uniqueDocs;
+  }
+
   function buildKeyRowsHtml(docsList, scope) {
-    return docsList.slice(0, 100).map(function (docSnap) {
+    const uniqueList = getUniqueAdminKeys(docsList);
+    const shownList = uniqueList.slice(0, 60);
+    const rowsHtml = shownList.map(function (docSnap, idx) {
       const k = docSnap.data();
-      const codeText = String(k.code || "");
+      const codeText = String(k.code || "").trim();
       const safeCode = codeText.replace(/'/g, "");
-      return `<div class="key-row" data-code="${codeText.toLowerCase()}"><div class="key-left"><input type="checkbox" class="key-check key-cb-${scope}" value="${docSnap.id}" /><div><div class="key-code">${codeText}</div><div class="key-age">${formatKeyAgeText(k)}</div></div></div><button class="red" style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="deleteKey('${docSnap.id}', '${safeCode}', '${scope}')">Xóa</button></div>`;
-    }).join("") + (docsList.length > 100 ? `<div style="color:#94a3b8; font-size:12px; margin-top:6px;">Hiển thị 100/${docsList.length} key để tránh lag.</div>` : "");
+      return `<div class="key-row" data-code="${codeText.toLowerCase()}"><div class="key-left"><input type="checkbox" class="key-check key-cb-${scope}" value="${docSnap.id}" /><div><div class="key-code"><b>${idx + 1}.</b> ${codeText}</div><div class="key-age">${formatKeyAgeText(k)}</div></div></div><button class="red" style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="deleteKey('${docSnap.id}', '${safeCode}', '${scope}')">Xóa</button></div>`;
+    }).join("");
+    const extraNote = uniqueList.length > 60
+      ? `<div style="color:#94a3b8; font-size:12px; margin-top:6px;">Hiển thị 60/${uniqueList.length} key khác biệt để tránh lag.</div>`
+      : "";
+    return rowsHtml + extraNote;
   }
 
   window.loadAdminKeys = async function () {
