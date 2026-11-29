@@ -29,6 +29,8 @@
     .profile-name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .role-badge { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
     .ctv-badge { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .owner-badge { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .admin-badge { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.45); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
     .profile-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
     .header-btns { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
     .header-btns::-webkit-scrollbar { display: none; }
@@ -83,7 +85,7 @@
     .modal-key-box { background: #06080d; border: 1px dashed #4ade80; border-radius: 10px; padding: 12px; color: #4ade80; font-family: monospace; font-size: 13.5px; font-weight: 700; word-break: break-all; white-space: pre-line; line-height: 1.55; max-height: 230px; overflow-y: auto; margin: 10px 0; }
     .rank-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid #22283a; font-size: 13.5px; }
     .rank-row:last-child { border-bottom: none; }
-    .rank-buyer { font-weight: 700; color: #f8fafc; word-break: break-all; }
+    .rank-buyer { font-weight: 700; color: #f8fafc; word-break: break-all; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ctv-chip { display: inline-flex; align-items: center; gap: 6px; background: #131722; border: 1px solid #2a3146; border-radius: 999px; padding: 4px 10px; margin: 4px 4px 0 0; font-size: 12px; }
   </style>
 </head>
@@ -150,6 +152,7 @@
     </div>
     <div id="authFeedback" class="err"></div>
   </div>
+
   <div id="shopArea">
     <div class="card">
       <div class="profile-top">
@@ -189,7 +192,6 @@
         <div id="statTotalDeposited" class="stat-val c-blue">0đ</div>
       </div>
     </div>
-
     <div class="tabs-bar">
       <button id="tabBtn_buy" class="tab-btn active" onclick="switchTab('buy')">⚡ Mua Key Mới</button>
       <button id="tabBtn_keys" class="tab-btn" onclick="switchTab('keys')">📋 Danh Sách Key Của Tôi</button>
@@ -246,7 +248,6 @@
         <div id="ctvBuyFeedback" class="err"></div>
       </div>
     </div>
-
     <div id="tabPanel_keys" style="display:none;">
       <div class="card">
         <h2>📋 Danh Sách Key Của Tôi</h2>
@@ -267,6 +268,7 @@
         <div id="leaderboardList">Đang tải bảng xếp hạng...</div>
       </div>
     </div>
+
     <div id="tabPanel_admin" style="display:none;">
       <div class="card">
         <h2>Quản lý Admin</h2>
@@ -1170,11 +1172,19 @@
     }).join("");
   };
 
+  function getUserRankBadgeHtml(u) {
+    if (u.isOwner) return `<span class="owner-badge">👑 Chủ Hệ Thống</span>`;
+    if (u.isAdmin && u.isCtv) return `<span class="admin-badge">🛡️ Admin</span><span class="ctv-badge">⭐ CTV</span>`;
+    if (u.isAdmin) return `<span class="admin-badge">🛡️ Admin</span>`;
+    if (u.isCtv) return `<span class="ctv-badge">⭐ CTV</span>`;
+    return "";
+  }
+
   window.loadLeaderboard = async function (forceRefresh) {
     const el = document.getElementById("leaderboardList");
     if (!el) return;
     const now = Date.now();
-    if (!forceRefresh && leaderboardCacheHtml && (now - leaderboardCacheAt) < 45000) {
+    if (!forceRefresh && leaderboardCacheHtml && (now - leaderboardCacheAt) < 15000) {
       el.innerHTML = leaderboardCacheHtml;
       return;
     }
@@ -1182,37 +1192,58 @@
       el.innerHTML = "<div style='color:#94a3b8; font-size:13px;'>Đang cập nhật bảng xếp hạng...</div>";
     }
     try {
-      const usersSnap = await getDocs(query(collection(db, "users"), limit(60)));
+      const usersSnap = await getDocs(collection(db, "users"));
       const list = [];
       usersSnap.forEach(function (uDoc) {
         const u = uDoc.data();
-        const email = String(u.email || "").trim();
+        const email = String(u.email || "").trim().toLowerCase();
         const uname = String(u.username || "").trim();
+        const isOwner = email === ROOT_ADMIN_EMAIL;
+        const isAdminFlag = Boolean(u.isAdmin) || isOwner;
+        const isCtvFlag = Boolean(u.isCtv);
         list.push({
           uid: uDoc.id,
           label: uname || getCleanUsername("", email) || uDoc.id,
           spent: Number(u.totalSpent || 0),
           keys: Number(u.totalKeys || 0),
-          balance: Number(u.balance || 0)
+          balance: Number(u.balance || 0),
+          isOwner: isOwner,
+          isAdmin: isAdminFlag,
+          isCtv: isCtvFlag,
+          hasSpecialRole: isOwner || isAdminFlag || isCtvFlag
         });
       });
-      list.sort(function (a, b) { return b.spent !== a.spent ? (b.spent - a.spent) : (b.balance - a.balance); });
-      if (!list.length) {
+
+      list.sort(function (a, b) {
+        if (b.spent !== a.spent) return b.spent - a.spent;
+        if (b.balance !== a.balance) return b.balance - a.balance;
+        if (b.isOwner !== a.isOwner) return b.isOwner ? 1 : -1;
+        if (b.isAdmin !== a.isAdmin) return b.isAdmin ? 1 : -1;
+        if (b.isCtv !== a.isCtv) return b.isCtv ? 1 : -1;
+        return a.label.localeCompare(b.label, "vi");
+      });
+
+      const topList = list.slice(0, 20);
+      list.slice(20).forEach(function (u) {
+        if (u.hasSpecialRole) topList.push(u);
+      });
+
+      if (!topList.length) {
         leaderboardCacheHtml = "<div style='color:#94a3b8; font-size:13.5px;'>Chưa có thành viên nào.</div>";
       } else {
-        leaderboardCacheHtml = list.slice(0, 20).map(function (u, idx) {
+        leaderboardCacheHtml = topList.map(function (u, idx) {
           const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : "#" + (idx + 1)));
           const meTag = (currentUser && u.uid === currentUser.uid) ? " <span style='font-size:11px; color:#38bdf8;'>(Bạn)</span>" : "";
-          return `<div class="rank-row"><div><span class="rank-buyer">${medal} ${u.label}${meTag}</span><div style="font-size:12px; color:#94a3b8; margin-top:2px;">Đã mua ${u.keys} key • Số dư: <b style="color:#22c55e;">${u.balance.toLocaleString("vi-VN")}đ</b></div></div><div style="text-align:right; white-space:nowrap;"><div style="color:#facc15; font-weight:800;">${u.spent.toLocaleString("vi-VN")}đ</div><div style="font-size:11px; color:#94a3b8;">Tổng mua</div></div></div>`;
+          const roleBadges = getUserRankBadgeHtml(u);
+          return `<div class="rank-row"><div><span class="rank-buyer">${medal} ${u.label}${roleBadges}${meTag}</span><div style="font-size:12px; color:#94a3b8; margin-top:2px;">Đã mua ${u.keys} key • Số dư: <b style="color:#22c55e;">${u.balance.toLocaleString("vi-VN")}đ</b></div></div><div style="text-align:right; white-space:nowrap;"><div style="color:#facc15; font-weight:800;">${u.spent.toLocaleString("vi-VN")}đ</div><div style="font-size:11px; color:#94a3b8;">Tổng mua</div></div></div>`;
         }).join("");
       }
       leaderboardCacheAt = Date.now();
       el.innerHTML = leaderboardCacheHtml;
     } catch (e) {
-      el.innerHTML = "<div style='color:#94a3b8; font-size:13px;'>Không tải được bảng xếp hạng.</div>";
+      el.innerHTML = "<div style='color:#94a3b8; font-size:13px;'>Không tải được bảng xếp hạng: " + (e && e.message ? e.message : "") + "</div>";
     }
   };
-
   async function findUserDocByInput(rawTarget) {
     const usersSnap = await getDocs(collection(db, "users"));
     const cleanInput = String(rawTarget || "").trim().toLowerCase();
@@ -1235,25 +1266,26 @@
       const u = uDoc.data();
       const email = String(u.email || "").trim().toLowerCase();
       const label = String(u.username || u.email || uDoc.id).trim();
-      if (email === ROOT_ADMIN_EMAIL) items.push(`<span class="ctv-chip">👑 ${label} (Gốc)</span>`);
+      if (email === ROOT_ADMIN_EMAIL) items.push(`<span class="ctv-chip">👑 ${label} (Chủ Hệ Thống)</span>`);
       else if (u.isAdmin) {
         const safeLabel = label.replace(/'/g, "");
         items.push(`<span class="ctv-chip"><span>🛡️ ${label}</span><button class="red" style="width:auto; margin:0; padding:2px 7px; font-size:11px; border-radius:999px;" onclick="quickRemoveAdmin('${uDoc.id}', '${safeLabel}')">Xóa quyền</button></span>`);
       }
     });
-    box.innerHTML = items.length ? items.join("") : "<span style='color:#94a3b8;'>Chỉ có Admin gốc.</span>";
+    box.innerHTML = items.length ? items.join("") : "<span style='color:#94a3b8;'>Chỉ có Chủ Hệ Thống.</span>";
   }
 
   window.quickRemoveAdmin = async function (uid, label) {
     if (!isRootAdmin() || !confirm("Xóa quyền Admin của \"" + label + "\"?")) return;
     await updateDoc(doc(db, "users", uid), { isAdmin: false });
+    leaderboardCacheAt = 0;
     await loadAdminList();
     showMsg("Đã xóa quyền Admin của \"" + label + "\".", "adminRoleFeedback");
   };
 
   window.adminSetAdminRole = async function (grantAdmin) {
     clearInlineFeedbacks();
-    if (!isRootAdmin()) return showErr("Chỉ Admin gốc mới có quyền cấp hoặc xóa quyền Admin.", "adminRoleFeedback");
+    if (!isRootAdmin()) return showErr("Chỉ Chủ Hệ Thống mới có quyền cấp hoặc xóa quyền Admin.", "adminRoleFeedback");
     const rawTarget = document.getElementById("adminRoleTargetInput").value.trim();
     if (!rawTarget) return showErr("Nhập tên tài khoản, Email hoặc UID.", "adminRoleFeedback");
     const targetDoc = await findUserDocByInput(rawTarget);
@@ -1261,9 +1293,10 @@
     const uData = targetDoc.data();
     const email = String(uData.email || "").trim().toLowerCase();
     const label = String(uData.username || uData.email || targetDoc.id).trim();
-    if (!grantAdmin && email === ROOT_ADMIN_EMAIL) return showErr("Không thể xóa quyền Admin gốc.", "adminRoleFeedback");
+    if (!grantAdmin && email === ROOT_ADMIN_EMAIL) return showErr("Không thể xóa quyền Chủ Hệ Thống.", "adminRoleFeedback");
     await updateDoc(doc(db, "users", targetDoc.id), { isAdmin: Boolean(grantAdmin) });
     document.getElementById("adminRoleTargetInput").value = "";
+    leaderboardCacheAt = 0;
     await loadAdminList();
     showMsg(grantAdmin ? ("Đã cấp quyền Admin cho \"" + label + "\"!") : ("Đã xóa quyền Admin của \"" + label + "\"!"), "adminRoleFeedback");
   };
@@ -1285,6 +1318,7 @@
   window.quickRemoveCtv = async function (uid, label) {
     if (!isAdmin() || !confirm("Gỡ quyền CTV của \"" + label + "\"?")) return;
     await updateDoc(doc(db, "users", uid), { isCtv: false });
+    leaderboardCacheAt = 0;
     await window.loadCtvList();
     showMsg("Đã gỡ quyền CTV của \"" + label + "\".", "adminCtvFeedback");
   };
@@ -1300,40 +1334,66 @@
     const label = String(uData.username || uData.email || targetDoc.id).trim();
     await updateDoc(doc(db, "users", targetDoc.id), { isCtv: Boolean(makeCtv) });
     document.getElementById("ctvTargetInput").value = "";
+    leaderboardCacheAt = 0;
     await window.loadCtvList();
     showMsg(makeCtv ? ("Đã thêm \"" + label + "\" làm CTV!") : ("Đã gỡ quyền CTV của \"" + label + "\"."), "adminCtvFeedback");
   };
+
   window.adminAddBalance = async function () {
     clearInlineFeedbacks();
     if (!isAdmin()) return showErr("Chỉ admin mới có quyền cộng số dư.", "adminBalFeedback");
     const rawTarget = document.getElementById("targetUserInput").value.trim();
     const amount = Number(document.getElementById("addAmountInput").value);
-    if (!rawTarget || !Number.isFinite(amount) || amount === 0) return showErr("Nhập tài khoản và số tiền hợp lệ.", "adminBalFeedback");
-    const targetDoc = await findUserDocByInput(rawTarget);
-    if (!targetDoc) return showErr("Không tìm thấy tài khoản.", "adminBalFeedback");
-    const uData = targetDoc.data();
-    const targetLabel = String(uData.username || uData.email || targetDoc.id).trim();
+    if (!rawTarget) return showErr("Nhập tên tài khoản, Email hoặc UID cần cộng số dư.", "adminBalFeedback");
+    if (!Number.isFinite(amount) || amount === 0) return showErr("Nhập số tiền hợp lệ (khác 0).", "adminBalFeedback");
 
-    const res = await runTransaction(db, async function (tx) {
-      const uRef = doc(db, "users", targetDoc.id);
-      const uSnap = await tx.get(uRef);
-      const cur = uSnap.data();
-      const oldBal = Number(cur.balance || 0);
-      const nextBal = oldBal + amount;
-      const nextDep = amount > 0 ? (Number(cur.totalDeposited || 0) + amount) : Number(cur.totalDeposited || 0);
-      tx.update(uRef, { balance: nextBal, totalDeposited: nextDep });
-      return { oldBal, nextBal };
-    });
+    try {
+      const targetDoc = await findUserDocByInput(rawTarget);
+      if (!targetDoc) return showErr("Không tìm thấy tài khoản khớp với \"" + rawTarget + "\".", "adminBalFeedback");
+      const uData = targetDoc.data() || {};
+      const targetLabel = String(uData.username || uData.email || targetDoc.id).trim();
 
-    await addDoc(collection(db, "balance_logs"), {
-      userId: targetDoc.id, userEmail: uData.email || "", amount,
-      balanceAfter: res.nextBal, note: amount > 0 ? "Admin cộng số dư" : "Admin điều chỉnh số dư",
-      timeText: new Date().toLocaleString("vi-VN"), createdAt: serverTimestamp()
-    });
-    document.getElementById("addAmountInput").value = "";
-    showMsg("Đã cập nhật số dư cho " + targetLabel + ": " + res.oldBal.toLocaleString("vi-VN") + "đ -> " + res.nextBal.toLocaleString("vi-VN") + "đ", "adminBalFeedback");
+      const res = await runTransaction(db, async function (tx) {
+        const uRef = doc(db, "users", targetDoc.id);
+        const uSnap = await tx.get(uRef);
+        if (!uSnap.exists()) throw new Error("Tài khoản không còn tồn tại.");
+        const cur = uSnap.data() || {};
+        const oldBal = Number(cur.balance || 0);
+        const safeOldBal = Number.isFinite(oldBal) ? oldBal : 0;
+        const nextBal = safeOldBal + amount;
+        const oldDep = Number(cur.totalDeposited || 0);
+        const safeOldDep = Number.isFinite(oldDep) ? oldDep : 0;
+        const nextDep = amount > 0 ? (safeOldDep + amount) : safeOldDep;
+
+        tx.update(uRef, {
+          balance: nextBal,
+          totalDeposited: nextDep
+        });
+        return { oldBal: safeOldBal, nextBal: nextBal };
+      });
+
+      const nowText = new Date().toLocaleString("vi-VN");
+      document.getElementById("addAmountInput").value = "";
+      leaderboardCacheAt = 0;
+      showMsg(
+        "Đã cập nhật số dư cho " + targetLabel + ": " +
+        res.oldBal.toLocaleString("vi-VN") + "đ -> " + res.nextBal.toLocaleString("vi-VN") + "đ",
+        "adminBalFeedback"
+      );
+
+      addDoc(collection(db, "balance_logs"), {
+        userId: targetDoc.id,
+        userEmail: uData.email || "",
+        amount: amount,
+        balanceAfter: res.nextBal,
+        note: amount > 0 ? "Admin cộng số dư" : "Admin điều chỉnh số dư",
+        timeText: nowText,
+        createdAt: serverTimestamp()
+      }).catch(function () {});
+    } catch (e) {
+      showErr("Lỗi cộng số dư: " + (e && e.message ? e.message : String(e)), "adminBalFeedback");
+    }
   };
-
   window.adminResetBalance = async function () {
     clearInlineFeedbacks();
     if (!isAdmin()) return;
@@ -1344,6 +1404,7 @@
     const oldBalance = Number(uData.balance || 0);
     if (!confirm("Xóa toàn bộ số dư (" + oldBalance.toLocaleString("vi-VN") + "đ) về 0đ?")) return;
     await updateDoc(doc(db, "users", targetDoc.id), { balance: 0 });
+    leaderboardCacheAt = 0;
     showMsg("Đã đặt số dư về 0đ.", "adminBalFeedback");
   };
 
@@ -1356,6 +1417,7 @@
     if (!confirm("Xóa người dùng này?")) return;
     await deleteDoc(doc(db, "users", targetDoc.id));
     document.getElementById("targetUserInput").value = "";
+    leaderboardCacheAt = 0;
     showMsg("Đã xóa người dùng.", "adminBalFeedback");
   };
 
