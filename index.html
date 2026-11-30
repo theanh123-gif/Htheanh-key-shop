@@ -390,6 +390,10 @@
   const LAG_SNOOZE_KEY = "htheanh_lag_notice_until_2h";
   const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
   let latestModalKeyText = "";
+  window.__productsCache = [];
+  window.__stockMap = {};
+  window.__selectedProductId = "";
+  window.__isPurchasing = false;
 
   function formatKeysOnePerLine(rawText) {
     const cleaned = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
@@ -415,6 +419,36 @@
   function snoozeLagNotice2h() { localStorage.setItem(LAG_SNOOZE_KEY, String(Date.now() + TWO_HOURS_MS)); closeLagNotice(); }
   function closeNapModal() { document.getElementById("napModalBackdrop").style.display = "none"; }
   function closePassModal() { document.getElementById("passModalBackdrop").style.display = "none"; }
+
+  window.updateSelectedPkgSummary = function () {
+    const sumEl = document.getElementById("selectedPkgSummary");
+    const totalEl = document.getElementById("selectedPkgTotal");
+    const btnEl = document.getElementById("buySelectedPkgBtn");
+    const qtyInput = document.getElementById("selectedPkgQtyInput");
+
+    const list = Array.isArray(window.__productsCache) ? window.__productsCache : [];
+    const stocks = window.__stockMap || {};
+    const selId = window.__selectedProductId || "";
+    const prod = list.find(function (p) { return p.id === selId; });
+
+    if (!prod || !sumEl || !totalEl || !qtyInput) {
+      if (sumEl) sumEl.textContent = "Chưa chọn gói";
+      if (totalEl) totalEl.textContent = "0đ";
+      if (btnEl && !window.__isPurchasing) btnEl.disabled = true;
+      return;
+    }
+
+    const st = Number(stocks[prod.id] || 0);
+    let qty = Math.floor(Number(qtyInput.value || 1));
+    if (!Number.isFinite(qty) || qty < 1) qty = 1;
+    if (st > 0 && qty > st) qty = st;
+    if (qty > 240) qty = 240;
+    qtyInput.value = String(qty);
+
+    sumEl.textContent = prod.name + " x" + qty;
+    totalEl.textContent = (prod.price * qty).toLocaleString("vi-VN") + "đ";
+    if (btnEl && !window.__isPurchasing) btnEl.disabled = st === 0;
+  };
 
   function switchTab(tabName) {
     if ((tabName === "admin" || tabName === "import") && typeof window.canOpenAdminTab === "function" && !window.canOpenAdminTab()) return;
@@ -520,6 +554,13 @@
   let unsubUserDoc = null;
   let leaderboardCacheHtml = "";
   let leaderboardCacheAt = 0;
+
+  function syncSharedState() {
+    window.__productsCache = productsCache;
+    window.__stockMap = stockMap;
+    window.__selectedProductId = selectedProductId;
+    window.__isPurchasing = isPurchasing;
+  }
 
   function isRootAdmin() { return Boolean(currentUser && currentUser.email === ROOT_ADMIN_EMAIL); }
   function isAdmin() { return Boolean(currentUser && (isRootAdmin() || currentIsAdmin)); }
@@ -655,6 +696,7 @@
   }
 
   function setBuyButtonsBusy(busy, labelText) {
+    window.__isPurchasing = busy;
     const pkgBtn = document.getElementById("buySelectedPkgBtn");
     const bulkBtn = document.getElementById("buyBulkBtn");
     const ctvBtn = document.getElementById("buyCtvBtn");
@@ -706,6 +748,7 @@
       }
     });
     stockMap = counts;
+    syncSharedState();
     updateStockBadgesUI();
     renderProductsUI();
     if (expiredRefs.length) {
@@ -728,6 +771,7 @@
       });
       nextList.sort(function (a, b) { return a.price - b.price; });
       productsCache = nextList;
+      syncSharedState();
       renderProductsUI();
     });
     refreshStockSnapshotOnce().catch(function () {});
@@ -741,16 +785,19 @@
     const prevImport = selectImport ? selectImport.value : "";
 
     if (!productsCache.length) {
+      selectedProductId = "";
+      syncSharedState();
       if (gridEl) gridEl.innerHTML = "<div style='grid-column:1/-1; color:#94a3b8; font-size:13px;'>Chưa có gói key nào.</div>";
       if (selectAdmin) selectAdmin.innerHTML = "<option value=''>-- Chưa có gói --</option>";
       if (selectImport) selectImport.innerHTML = "<option value=''>-- Chưa có gói --</option>";
-      updateSelectedPkgSummary();
+      window.updateSelectedPkgSummary();
       return;
     }
 
     if (!selectedProductId || !productsCache.some(function (x) { return x.id === selectedProductId; })) {
       selectedProductId = productsCache[0].id;
     }
+    syncSharedState();
 
     let gridHtml = "";
     let opts = "";
@@ -774,8 +821,321 @@
         selectImport.value = prevImport;
       }
     }
-    updateSelectedPkgSummary();
+    window.updateSelectedPkgSummary();
   }
+  function formatFriendlyBuyError(err) {
+    const raw = err && err.message ? String(err.message) : String(err || "");
+    const low = raw.toLowerCase();
+    if (low.includes("permission") || low.includes("insufficient")) {
+      return "Lỗi quyền truy cập Firestore — kiểm tra lại Rules.";
+    }
+    if (low.includes("network") || low.includes("failed to fetch") || low.includes("timeout") || low.includes("unavailable")) {
+      return "Đường truyền đang chập chờn — vui lòng thử lại sau vài giây.";
+    }
+    return raw || "Không thể hoàn tất giao dịch lúc này.";
+  }
+
+  async function purchaseKeysFastAtomic({ productId, productTitle, qty, unitPrice, errId, afterSuccessFn }) {
+    if (isPurchasing) return;
+    const curUser = auth.currentUser;
+    if (!curUser) return requireLoginAction(errId, "Vui lòng đăng nhập để mua key.");
+    if (qty > MAX_KEYS_PER_TX) {
+      return showErr("Mỗi lần mua tối đa " + MAX_KEYS_PER_TX + " key.", errId);
+    }
+
+    const totalPrice = qty * unitPrice;
+    if (currentBalance < totalPrice) {
+      return showErr("Số dư không đủ! Cần " + totalPrice.toLocaleString("vi-VN") + "đ.", errId);
+    }
+
+    isPurchasing = true;
+    setBuyButtonsBusy(true, "⏳ Đang xuất " + qty + " key...");
+
+    let released = false;
+    const releaseLock = function (msg) {
+      if (released) return;
+      released = true;
+      clearTimeout(watchdog);
+      isPurchasing = false;
+      setBuyButtonsBusy(false);
+      if (msg) showErr(msg, errId);
+    };
+
+    const watchdog = setTimeout(function () {
+      releaseLock("Đang xử lý lâu hơn dự kiến, đã mở lại nút — kiểm tra Key Của Tôi trước khi bấm mua lại.");
+    }, 18000);
+
+    try {
+      const fastSnap = await getDocs(
+        query(
+          collection(db, "keys"),
+          where("productId", "==", productId),
+          where("sold", "==", false),
+          limit(Math.min(MAX_KEYS_PER_TX, qty + 6))
+        )
+      );
+
+      const candidateRefs = [];
+      const preSeen = new Set();
+      fastSnap.forEach(function (d) {
+        const kd = d.data();
+        const code = String(kd.code || "").trim();
+        if (!isExpiredKey(kd) && code && !preSeen.has(code)) {
+          preSeen.add(code);
+          candidateRefs.push(d.ref);
+        }
+      });
+
+      if (candidateRefs.length < qty) {
+        throw new Error("Kho hiện chỉ còn " + candidateRefs.length + " key chưa bán.");
+      }
+
+      const userRef = doc(db, "users", curUser.uid);
+      const txResult = await runTransaction(db, async function (tx) {
+        const userSnap = await tx.get(userRef);
+        if (!userSnap.exists()) throw new Error("Không tìm thấy tài khoản.");
+        const uData = userSnap.data();
+        const serverBal = Number(uData.balance || 0);
+        if (serverBal < totalPrice) {
+          throw new Error("Số dư không đủ! Cần " + totalPrice.toLocaleString("vi-VN") + "đ.");
+        }
+
+        const picked = [];
+        const seen = new Set();
+        for (let i = 0; i < candidateRefs.length && picked.length < qty; i++) {
+          const ks = await tx.get(candidateRefs[i]);
+          if (!ks.exists()) continue;
+          const kd = ks.data();
+          const code = String(kd.code || "").trim();
+          if (kd.sold === true || isExpiredKey(kd) || !code || seen.has(code)) continue;
+          seen.add(code);
+          picked.push({ ref: ks.ref, code });
+        }
+
+        if (picked.length < qty) {
+          throw new Error("Key vừa có người mua trước, bấm mua lại nhé.");
+        }
+
+        const nextBalance = serverBal - totalPrice;
+        const nowText = new Date().toLocaleString("vi-VN");
+        const boughtCodes = picked.map(function (x) { return x.code; });
+        const curWeek = getCurrentWeekKey();
+        const prevWeeklySpent = (uData.weeklyWeekKey === curWeek) ? Number(uData.weeklySpent || 0) : 0;
+
+        picked.forEach(function (item) {
+          tx.update(item.ref, {
+            sold: true,
+            buyerId: curUser.uid,
+            buyerEmail: curUser.email,
+            soldAt: serverTimestamp()
+          });
+        });
+
+        tx.update(userRef, {
+          balance: nextBalance,
+          totalSpent: Number(uData.totalSpent || 0) + totalPrice,
+          totalKeys: Number(uData.totalKeys || 0) + qty,
+          weeklyWeekKey: curWeek,
+          weeklySpent: prevWeeklySpent + totalPrice
+        });
+
+        tx.set(doc(collection(db, "orders")), {
+          userId: curUser.uid,
+          buyerEmail: curUser.email,
+          productId,
+          productName: productTitle,
+          price: totalPrice,
+          keyCode: boughtCodes.join("\n"),
+          purchasedAtText: nowText,
+          createdAt: serverTimestamp()
+        });
+
+        return { boughtCodes, nextBalance, nowText };
+      });
+
+      if (released) return;
+      releaseLock();
+
+      currentBalance = txResult.nextBalance;
+      leaderboardCacheAt = 0;
+      document.getElementById("statBalance").textContent = currentBalance.toLocaleString("vi-VN") + "đ";
+      if (typeof stockMap[productId] === "number") {
+        stockMap[productId] = Math.max(0, stockMap[productId] - qty);
+        syncSharedState();
+        updateStockBadgesUI();
+        renderProductsUI();
+      }
+      showMsg("Mua thành công " + productTitle + " (" + totalPrice.toLocaleString("vi-VN") + "đ)!", errId);
+      openKeyModal(productTitle, txResult.boughtCodes.join("\n"), txResult.nowText);
+      if (typeof afterSuccessFn === "function") afterSuccessFn();
+
+      addDoc(collection(db, "balance_logs"), {
+        userId: curUser.uid,
+        userEmail: curUser.email || "",
+        amount: -totalPrice,
+        balanceAfter: txResult.nextBalance,
+        note: "Mua " + productTitle,
+        timeText: txResult.nowText,
+        createdAt: serverTimestamp()
+      }).catch(function () {});
+    } catch (e) {
+      if (!released) {
+        releaseLock();
+        showErr(formatFriendlyBuyError(e), errId);
+      }
+    }
+  }
+
+  function syncAdminAccessUI() {
+    const adminTabBtn = document.getElementById("tabBtn_admin");
+    const importTabBtn = document.getElementById("tabBtn_import");
+    const adminPanel = document.getElementById("tabPanel_admin");
+    const importPanel = document.getElementById("tabPanel_import");
+    const roleSection = document.getElementById("adminRoleSection");
+    const adminOk = isAdmin();
+    if (adminTabBtn) adminTabBtn.style.display = adminOk ? "inline-block" : "none";
+    if (importTabBtn) importTabBtn.style.display = adminOk ? "inline-block" : "none";
+    if (!adminOk && ((adminPanel && adminPanel.style.display === "block") || (importPanel && importPanel.style.display === "block"))) {
+      switchTab("buy");
+    }
+    if (roleSection) roleSection.style.display = isRootAdmin() ? "block" : "none";
+  }
+
+  function renderProfileAndStats(uData) {
+    if (!currentUser) return;
+    const email = currentUser.email || "user";
+    const displayName = currentDisplayName || getCleanUsername("", email);
+    document.getElementById("avatarCircle").textContent = displayName.charAt(0).toUpperCase();
+    document.getElementById("profileDisplayName").textContent = displayName;
+    document.getElementById("profileEmailSub").textContent = email.endsWith("@" + INTERNAL_DOMAIN) ? ("Tài khoản: " + displayName) : email;
+    document.getElementById("profileRoleBadge").textContent = isRootAdmin() ? "Chủ Hệ Thống" : (isAdmin() ? "Quản Trị Viên" : "Thành viên");
+
+    const ctvBadge = document.getElementById("profileCtvBadge");
+    if (ctvBadge) {
+      ctvBadge.style.display = (currentIsCtv || isAdmin()) ? "inline-block" : "none";
+      ctvBadge.textContent = isAdmin() ? "Admin / CTV" : "CTV";
+    }
+
+    document.getElementById("statBalance").textContent = currentBalance.toLocaleString("vi-VN") + "đ";
+    document.getElementById("statTotalDeposited").textContent = currentTotalDeposited.toLocaleString("vi-VN") + "đ";
+    if (uData && typeof uData.totalSpent === "number") {
+      document.getElementById("statTotalSpent").textContent = Number(uData.totalSpent).toLocaleString("vi-VN") + "đ";
+    }
+    if (uData && typeof uData.totalKeys === "number") {
+      document.getElementById("statTotalKeys").textContent = Number(uData.totalKeys).toLocaleString("vi-VN");
+    }
+  }
+
+  window.selectProductTile = function (productId) {
+    selectedProductId = productId;
+    syncSharedState();
+    document.getElementById("buyPkgFeedback").style.display = "none";
+    document.querySelectorAll(".pkg-tile").forEach(function (el) {
+      el.classList.toggle("selected", el.getAttribute("data-id") === productId);
+    });
+    window.updateSelectedPkgSummary();
+  };
+
+  window.stepSelectedPkgQty = function (delta) {
+    const prod = productsCache.find(function (p) { return p.id === selectedProductId; });
+    const errId = "buyPkgFeedback";
+    if (!prod) return showErr("Vui lòng chọn gói key trước.", errId);
+    const st = stockMap[prod.id] || 0;
+    if (st === 0) return showErr("Gói này hiện đã hết key trong kho.", errId);
+
+    const qtyInput = document.getElementById("selectedPkgQtyInput");
+    const next = Math.floor(Number(qtyInput.value || 1)) + delta;
+    if (next < 1) { qtyInput.value = "1"; window.updateSelectedPkgSummary(); return showErr("Số lượng tối thiểu là 1 key.", errId); }
+    if (next > st) { qtyInput.value = String(st); window.updateSelectedPkgSummary(); return showErr("Kho chỉ còn " + st + " key.", errId); }
+    if (next > MAX_KEYS_PER_TX) { qtyInput.value = String(MAX_KEYS_PER_TX); window.updateSelectedPkgSummary(); return showErr("Tối đa " + MAX_KEYS_PER_TX + " key mỗi lần mua.", errId); }
+    document.getElementById(errId).style.display = "none";
+    qtyInput.value = String(next); window.updateSelectedPkgSummary();
+  };
+
+  window.onSelectedPkgQtyInput = function () {
+    const prod = productsCache.find(function (p) { return p.id === selectedProductId; });
+    const errEl = document.getElementById("buyPkgFeedback");
+    const rawVal = Number(document.getElementById("selectedPkgQtyInput").value);
+    const st = prod ? (stockMap[prod.id] || 0) : 0;
+    if (prod && st > 0 && rawVal > st) showErr("Kho chỉ còn " + st + " key, đã đặt về mức tối đa.", "buyPkgFeedback");
+    else if (errEl) errEl.style.display = "none";
+    window.updateSelectedPkgSummary();
+  };
+
+  window.updateBulkCalc = function () {
+    const qty = Number(document.getElementById("bulkQtyInput").value);
+    const calcEl = document.getElementById("bulkCalcText");
+    document.getElementById("bulkFeedback").style.display = "none";
+    if (!Number.isFinite(qty) || qty <= 0) { calcEl.textContent = "0đ"; return; }
+    let note = "";
+    if (qty < BULK_MIN_QTY) note = " (tối thiểu " + BULK_MIN_QTY + " key)";
+    else if (qty > MAX_KEYS_PER_TX) note = " (tối đa " + MAX_KEYS_PER_TX + " key/lần)";
+    calcEl.textContent = (qty * BULK_UNIT_PRICE).toLocaleString("vi-VN") + "đ" + note;
+  };
+
+  window.updateCtvCalc = function () {
+    const qty = Number(document.getElementById("ctvQtyInput").value);
+    const calcEl = document.getElementById("ctvCalcText");
+    document.getElementById("ctvBuyFeedback").style.display = "none";
+    if (!Number.isFinite(qty) || qty <= 0) { calcEl.textContent = "0đ"; return; }
+    calcEl.textContent = (qty * CTV_UNIT_PRICE).toLocaleString("vi-VN") + "đ";
+  };
+
+  window.buySelectedProduct = async function () {
+    clearInlineFeedbacks();
+    const errId = "buyPkgFeedback";
+    if (!requireLoginAction(errId, "Vui lòng đăng nhập để mua key.")) return;
+    const prod = productsCache.find(function (p) { return p.id === selectedProductId; });
+    if (!prod) return showErr("Vui lòng chọn gói key trước.", errId);
+    const qty = Math.floor(Number(document.getElementById("selectedPkgQtyInput").value || 1));
+    if (!Number.isFinite(qty) || qty < 1) return showErr("Số lượng mua tối thiểu là 1 key.", errId);
+
+    await purchaseKeysFastAtomic({
+      productId: prod.id,
+      productTitle: qty > 1 ? (prod.name + " x" + qty) : prod.name,
+      qty,
+      unitPrice: prod.price,
+      errId,
+      afterSuccessFn: function () { document.getElementById("selectedPkgQtyInput").value = "1"; }
+    });
+  };
+
+  window.buyBulkKeys = async function () {
+    clearInlineFeedbacks();
+    const errId = "bulkFeedback";
+    if (!requireLoginAction(errId, "Vui lòng đăng nhập để mua key tùy chọn.")) return;
+    const qty = Number(document.getElementById("bulkQtyInput").value);
+    if (!Number.isInteger(qty) || qty < BULK_MIN_QTY || qty > MAX_KEYS_PER_TX) {
+      return showErr("Gói tùy chọn yêu cầu mua từ " + BULK_MIN_QTY + " đến " + MAX_KEYS_PER_TX + " key.", errId);
+    }
+
+    await purchaseKeysFastAtomic({
+      productId: BULK_PRODUCT_ID,
+      productTitle: "Gói tùy chọn " + qty + " key (500đ/key)",
+      qty,
+      unitPrice: BULK_UNIT_PRICE,
+      errId,
+      afterSuccessFn: function () { document.getElementById("bulkQtyInput").value = ""; window.updateBulkCalc(); }
+    });
+  };
+
+  window.buyCtvKeys = async function () {
+    clearInlineFeedbacks();
+    const errId = "ctvBuyFeedback";
+    if (!requireLoginAction(errId, "Vui lòng đăng nhập để mua key CTV.")) return;
+    if (!canBuyCtv()) return showErr("Gói Key CTV (330đ/key) chỉ dành cho CTV!", errId);
+    const qty = Number(document.getElementById("ctvQtyInput").value);
+    if (!Number.isInteger(qty) || qty < 1) return showErr("Vui lòng nhập số lượng key nguyên từ 1 trở lên.", errId);
+
+    await purchaseKeysFastAtomic({
+      productId: CTV_PRODUCT_ID,
+      productTitle: "Gói CTV " + qty + " key (330đ/key)",
+      qty,
+      unitPrice: CTV_UNIT_PRICE,
+      errId,
+      afterSuccessFn: function () { document.getElementById("ctvQtyInput").value = ""; window.updateCtvCalc(); }
+    });
+  };
   window.registerUser = async function () {
     clearInlineFeedbacks();
     const rawName = document.getElementById("emailInput").value.trim();
