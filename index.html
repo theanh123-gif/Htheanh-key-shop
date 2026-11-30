@@ -727,8 +727,7 @@
     if (impCtv) impCtv.textContent = ctvCount + " key";
   }
 
-  async function refreshStockSnapshotOnce() {
-    const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false)));
+  function countUnsoldKeysFromSnapshot(unsoldSnap) {
     const counts = {};
     const seenByProd = {};
     const expiredRefs = [];
@@ -747,6 +746,12 @@
         counts[pid] = (counts[pid] || 0) + 1;
       }
     });
+    return { counts, expiredRefs };
+  }
+
+  async function refreshStockSnapshotOnce() {
+    const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false)));
+    const { counts, expiredRefs } = countUnsoldKeysFromSnapshot(unsoldSnap);
     stockMap = counts;
     syncSharedState();
     updateStockBadgesUI();
@@ -959,12 +964,7 @@
       currentBalance = txResult.nextBalance;
       leaderboardCacheAt = 0;
       document.getElementById("statBalance").textContent = currentBalance.toLocaleString("vi-VN") + "đ";
-      if (typeof stockMap[productId] === "number") {
-        stockMap[productId] = Math.max(0, stockMap[productId] - qty);
-        syncSharedState();
-        updateStockBadgesUI();
-        renderProductsUI();
-      }
+      await refreshStockSnapshotOnce();
       showMsg("Mua thành công " + productTitle + " (" + totalPrice.toLocaleString("vi-VN") + "đ)!", errId);
       openKeyModal(productTitle, txResult.boughtCodes.join("\n"), txResult.nowText);
       if (typeof afterSuccessFn === "function") afterSuccessFn();
