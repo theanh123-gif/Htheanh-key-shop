@@ -47,7 +47,6 @@
     .tabs-bar { display: flex; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #22283a; padding-bottom: 8px; margin-bottom: 12px; }
     .tab-btn { background: none; border: none; color: #94a3b8; font-size: 13.5px; font-weight: 700; padding: 6px 4px; margin: 0; width: auto; white-space: nowrap; border-radius: 0; border-bottom: 2px solid transparent; }
     .tab-btn.active { color: #fb7185; border-bottom-color: #fb7185; }
-
     .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     @media (max-width: 380px) { .pkg-grid { grid-template-columns: repeat(2, 1fr); } }
     .pkg-tile { background: #191e2c; border: 1.5px solid #2a3146; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; }
@@ -197,6 +196,7 @@
       <button id="tabBtn_import" class="tab-btn" style="display:none;" onclick="switchTab('import')">📥 Nhập Kho Key</button>
       <button id="tabBtn_admin" class="tab-btn" style="display:none;" onclick="switchTab('admin')">🛡️ Quản lý Admin</button>
     </div>
+
     <div id="tabPanel_buy">
       <div class="card">
         <h2>⚡ Mua Mã Key Tự Động</h2>
@@ -263,7 +263,7 @@
     <div id="tabPanel_top" style="display:none;">
       <div class="card">
         <h2>🏆 Bảng Xếp Hạng Đua Top Tuần</h2>
-        <div id="leaderboardList">Đang tải bảng xếp hạng...</div>
+        <div id="leaderboardList">Bấm vào tab để cập nhật bảng xếp hạng...</div>
       </div>
     </div>
 
@@ -510,8 +510,8 @@
     signOut, onAuthStateChanged, updatePassword, EmailAuthProvider, reauthenticateWithCredential
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
-    getFirestore, doc, setDoc, updateDoc, addDoc, deleteDoc,
-    collection, getDocs, query, where, limit, serverTimestamp, runTransaction, writeBatch, onSnapshot
+    getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
+    collection, getDocs, query, where, limit, increment, serverTimestamp, runTransaction, writeBatch, onSnapshot
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -538,6 +538,7 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
+  const stockMetaRef = doc(db, "meta", "stock_summary");
 
   let currentUser = null;
   let currentDisplayName = "";
@@ -727,16 +728,13 @@
     if (impCtv) impCtv.textContent = ctvCount + " key";
   }
 
-  function countUnsoldKeysFromSnapshot(unsoldSnap) {
+  async function rebuildStockSummaryDoc() {
+    const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false), limit(2500)));
     const counts = {};
     const seenByProd = {};
-    const expiredRefs = [];
     unsoldSnap.forEach(function (d) {
       const kd = d.data();
-      if (isExpiredKey(kd)) {
-        expiredRefs.push(d.ref);
-        return;
-      }
+      if (isExpiredKey(kd)) return;
       const pid = kd.productId || "";
       const code = String(kd.code || "").trim();
       if (!code) return;
@@ -746,21 +744,20 @@
         counts[pid] = (counts[pid] || 0) + 1;
       }
     });
-    return { counts, expiredRefs };
+    await setDoc(stockMetaRef, { counts, updatedAt: serverTimestamp() });
+    return counts;
   }
 
-  async function refreshStockSnapshotOnce() {
-    const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false)));
-    const { counts, expiredRefs } = countUnsoldKeysFromSnapshot(unsoldSnap);
-    stockMap = counts;
+  async function loadStockSummaryLight() {
+    const snap = await getDoc(stockMetaRef);
+    if (snap.exists() && snap.data() && typeof snap.data().counts === "object") {
+      stockMap = Object.assign({}, snap.data().counts);
+    } else {
+      stockMap = await rebuildStockSummaryDoc();
+    }
     syncSharedState();
     updateStockBadgesUI();
     renderProductsUI();
-    if (expiredRefs.length) {
-      const batch = writeBatch(db);
-      expiredRefs.slice(0, 80).forEach(function (ref) { batch.delete(ref); });
-      batch.commit().catch(function () {});
-    }
   }
 
   function startRealtimeCatalog() {
@@ -779,7 +776,7 @@
       syncSharedState();
       renderProductsUI();
     });
-    refreshStockSnapshotOnce().catch(function () {});
+    loadStockSummaryLight().catch(function () {});
   }
 
   function renderProductsUI() {
@@ -808,7 +805,7 @@
     let opts = "";
     for (let i = 0; i < productsCache.length; i++) {
       const item = productsCache[i];
-      const st = stockMap[item.id] || 0;
+      const st = Math.max(0, Number(stockMap[item.id] || 0));
       const isSel = item.id === selectedProductId ? "selected" : "";
       gridHtml += `<div class="pkg-tile ${isSel}" data-id="${item.id}" onclick="selectProductTile('${item.id}')"><div class="pkg-tile-name">${item.name}</div><div class="pkg-tile-price">${item.price.toLocaleString("vi-VN")}đ</div><div class="pkg-tile-stock">Còn ${st}</div></div>`;
       opts += `<option value="${item.id}">${item.name} (${item.price.toLocaleString("vi-VN")}đ)</option>`;
@@ -964,7 +961,9 @@
       currentBalance = txResult.nextBalance;
       leaderboardCacheAt = 0;
       document.getElementById("statBalance").textContent = currentBalance.toLocaleString("vi-VN") + "đ";
-      await refreshStockSnapshotOnce();
+      await updateDoc(stockMetaRef, { ["counts." + productId]: increment(-qty) }).catch(function () { return rebuildStockSummaryDoc(); });
+      await loadStockSummaryLight();
+
       showMsg("Mua thành công " + productTitle + " (" + totalPrice.toLocaleString("vi-VN") + "đ)!", errId);
       openKeyModal(productTitle, txResult.boughtCodes.join("\n"), txResult.nowText);
       if (typeof afterSuccessFn === "function") afterSuccessFn();
@@ -1196,7 +1195,7 @@
       ordersEl.innerHTML = "<div style='color:#94a3b8; font-size:13.5px;'>Vui lòng đăng nhập để xem key đã mua.</div>";
       return;
     }
-    const snap = await getDocs(query(collection(db, "orders"), where("userId", "==", currentUser.uid), limit(40)));
+    const snap = await getDocs(query(collection(db, "orders"), where("userId", "==", currentUser.uid), limit(35)));
     if (snap.empty) {
       ordersEl.innerHTML = "<div style='color:#94a3b8; font-size:13.5px;'>Bạn chưa mua key nào.</div>";
       return;
@@ -1232,7 +1231,7 @@
       el.innerHTML = "<div style='color:#94a3b8; font-size:13.5px;'>Vui lòng đăng nhập để xem lịch sử biến động số dư.</div>";
       return;
     }
-    const snap = await getDocs(query(collection(db, "balance_logs"), where("userId", "==", currentUser.uid), limit(40)));
+    const snap = await getDocs(query(collection(db, "balance_logs"), where("userId", "==", currentUser.uid), limit(35)));
     if (snap.empty) {
       el.innerHTML = "<div style='color:#94a3b8; font-size:13.5px;'>Chưa có biến động số dư nào.</div>";
       return;
@@ -1267,7 +1266,7 @@
     const el = document.getElementById("leaderboardList");
     if (!el) return;
     const now = Date.now();
-    if (!forceRefresh && leaderboardCacheHtml && (now - leaderboardCacheAt) < 25000) {
+    if (!forceRefresh && leaderboardCacheHtml && (now - leaderboardCacheAt) < 90000) {
       el.innerHTML = leaderboardCacheHtml;
       return;
     }
@@ -1276,7 +1275,7 @@
     }
     try {
       const curWeek = getCurrentWeekKey();
-      const usersSnap = await getDocs(collection(db, "users"));
+      const usersSnap = await getDocs(query(collection(db, "users"), where("balance", ">", 0), limit(60)));
       const list = [];
       usersSnap.forEach(function (uDoc) {
         const u = uDoc.data();
@@ -1308,7 +1307,7 @@
         return a.label.localeCompare(b.label, "vi");
       });
 
-      const topList = list.slice(0, 20);
+      const topList = list.slice(0, 15);
 
       if (!topList.length) {
         leaderboardCacheHtml = "<div style='color:#94a3b8; font-size:13.5px;'>Chưa có thành viên nào có số dư trên BXH tuần này.</div>";
@@ -1329,8 +1328,12 @@
   };
 
   async function findUserDocByInput(rawTarget) {
-    const cleanInput = String(rawTarget || "").trim().toLowerCase();
+    const trimmed = String(rawTarget || "").trim();
+    const cleanInput = trimmed.toLowerCase();
     if (!cleanInput) return null;
+
+    const byUidSnap = await getDoc(doc(db, "users", trimmed));
+    if (byUidSnap.exists()) return byUidSnap;
 
     const mappedEmail = toAuthEmail(rawTarget).toLowerCase();
     const candidates = Array.from(new Set([cleanInput, mappedEmail].filter(Boolean)));
@@ -1343,13 +1346,6 @@
       if (!byUser.empty) return byUser.docs[0];
     }
 
-    const usersSnap = await getDocs(collection(db, "users"));
-    for (const uDoc of usersSnap.docs) {
-      const uData = uDoc.data();
-      const uEmail = String(uData.email || "").toLowerCase();
-      const uName = String(uData.username || "").toLowerCase();
-      if (uEmail === cleanInput || (mappedEmail && uEmail === mappedEmail) || uName === cleanInput || uDoc.id.toLowerCase() === cleanInput) return uDoc;
-    }
     return null;
   }
 
@@ -1426,19 +1422,17 @@
   async function loadAdminList() {
     const box = document.getElementById("adminListBox");
     if (!box) return;
-    const snap = await getDocs(collection(db, "users"));
-    const items = [];
+    const snap = await getDocs(query(collection(db, "users"), where("isAdmin", "==", true), limit(50)));
+    const items = [`<span class="ctv-chip">👑 ${ROOT_ADMIN_EMAIL} (Chủ Hệ Thống)</span>`];
     snap.forEach(function (uDoc) {
       const u = uDoc.data();
       const email = String(u.email || "").trim().toLowerCase();
+      if (email === ROOT_ADMIN_EMAIL) return;
       const label = String(u.username || u.email || uDoc.id).trim();
-      if (email === ROOT_ADMIN_EMAIL) items.push(`<span class="ctv-chip">👑 ${label} (Chủ Hệ Thống)</span>`);
-      else if (u.isAdmin) {
-        const safeLabel = label.replace(/'/g, "");
-        items.push(`<span class="ctv-chip"><span>🛡️ ${label}</span><button class="red" style="width:auto; margin:0; padding:2px 7px; font-size:11px; border-radius:999px;" onclick="quickRemoveAdmin('${uDoc.id}', '${safeLabel}')">Xóa quyền</button></span>`);
-      }
+      const safeLabel = label.replace(/'/g, "");
+      items.push(`<span class="ctv-chip"><span>🛡️ ${label}</span><button class="red" style="width:auto; margin:0; padding:2px 7px; font-size:11px; border-radius:999px;" onclick="quickRemoveAdmin('${uDoc.id}', '${safeLabel}')">Xóa quyền</button></span>`);
     });
-    box.innerHTML = items.length ? items.join("") : "<span style='color:#94a3b8;'>Chỉ có Chủ Hệ Thống.</span>";
+    box.innerHTML = items.join("");
   }
 
   window.quickRemoveAdmin = async function (uid, label) {
@@ -1470,7 +1464,7 @@
   window.loadCtvList = async function () {
     const box = document.getElementById("ctvListBox");
     if (!box) return;
-    const snap = await getDocs(query(collection(db, "users"), where("isCtv", "==", true)));
+    const snap = await getDocs(query(collection(db, "users"), where("isCtv", "==", true), limit(80)));
     if (snap.empty) { box.innerHTML = "<span style='color:#94a3b8;'>Chưa có CTV nào.</span>"; return; }
     let html = "";
     snap.forEach(function (uDoc) {
@@ -1538,9 +1532,11 @@
     const name = document.getElementById("prodName").value.trim();
     const price = Number(document.getElementById("prodPrice").value);
     if (!name || price <= 0) return showErr("Nhập đủ tên gói và giá hợp lệ.", "adminProdFeedback");
-    await addDoc(collection(db, "products"), { name, price, createdAt: serverTimestamp() });
+    const ref = await addDoc(collection(db, "products"), { name, price, createdAt: serverTimestamp() });
+    await setDoc(stockMetaRef, { counts: { [ref.id]: 0 } }, { merge: true });
     document.getElementById("prodName").value = ""; document.getElementById("prodPrice").value = "";
     showMsg("Đã thêm gói hàng mới!", "adminProdFeedback");
+    await loadStockSummaryLight();
   };
 
   window.deleteCurrentSelectedProduct = async function () {
@@ -1548,12 +1544,13 @@
     if (!isAdmin()) return;
     const productId = document.getElementById("keyProdSelect").value;
     if (!productId || !confirm("Xóa gói này và toàn bộ key chưa bán?")) return;
-    const keysSnap = await getDocs(query(collection(db, "keys"), where("productId", "==", productId), where("sold", "==", false)));
+    const keysSnap = await getDocs(query(collection(db, "keys"), where("productId", "==", productId), where("sold", "==", false), limit(450)));
     const batch = writeBatch(db);
     keysSnap.forEach(function (d) { batch.delete(d.ref); });
     batch.delete(doc(db, "products", productId));
     await batch.commit();
-    await refreshStockSnapshotOnce();
+    await rebuildStockSummaryDoc();
+    await loadStockSummaryLight();
     showMsg("Đã xóa gói thành công.", "adminImportFeedback");
   };
 
@@ -1572,7 +1569,7 @@
     if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳ Đang nhập..."; }
 
     try {
-      const existingSnap = await getDocs(query(collection(db, "keys"), where("productId", "==", productId)));
+      const existingSnap = await getDocs(query(collection(db, "keys"), where("productId", "==", productId), where("sold", "==", false), limit(1000)));
       const existingCodes = new Set();
       existingSnap.forEach(function (d) { const c = String(d.data().code || "").trim(); if (c) existingCodes.add(c); });
 
@@ -1590,8 +1587,9 @@
       }
 
       document.getElementById(inputId).value = "";
+      await updateDoc(stockMetaRef, { ["counts." + productId]: increment(toAdd.length) }).catch(function () { return rebuildStockSummaryDoc(); });
+      await loadStockSummaryLight();
       showMsg("Đã nhập " + toAdd.length + " key mới vào " + labelDesc + (skippedCount > 0 ? (" (bỏ qua " + skippedCount + " key trùng)") : "") + "!", fbId);
-      await refreshStockSnapshotOnce();
     } catch (e) {
       showErr("Lỗi nhập key: " + (e && e.message ? e.message : String(e)), fbId);
     } finally {
@@ -1651,22 +1649,24 @@
     const productId = document.getElementById("keyProdSelect").value;
     const listEl = document.getElementById("adminKeysList");
     if (!productId) { listEl.innerHTML = "Chưa chọn gói."; return; }
-    const snap = await getDocs(query(collection(db, "keys"), where("productId", "==", productId), where("sold", "==", false)));
+    const snap = await getDocs(query(collection(db, "keys"), where("productId", "==", productId), where("sold", "==", false), limit(120)));
     const valid = snap.docs.filter(function (d) { return !isExpiredKey(d.data()); });
     listEl.innerHTML = valid.length ? buildKeyRowsHtml(valid, "pkg") : "<div style='color:#94a3b8; font-size:13px;'>Gói này chưa có key chưa bán.</div>";
   };
 
   async function loadAdminPoolKeys(productId, countElId, listElId, scope) {
-    const snap = await getDocs(query(collection(db, "keys"), where("productId", "==", productId), where("sold", "==", false)));
+    const snap = await getDocs(query(collection(db, "keys"), where("productId", "==", productId), where("sold", "==", false), limit(120)));
     const valid = snap.docs.filter(function (d) { return !isExpiredKey(d.data()); });
-    document.getElementById(countElId).textContent = valid.length + " key";
+    const totalShown = Number(stockMap[productId] || valid.length);
+    document.getElementById(countElId).textContent = totalShown + " key";
     document.getElementById(listElId).innerHTML = valid.length ? buildKeyRowsHtml(valid, scope) : "<div style='color:#94a3b8; font-size:13px;'>Kho trống.</div>";
   }
 
   window.deleteKey = async function (keyDocId, keyCode, scope) {
     if (!isAdmin() || !confirm("Xóa key \"" + (keyCode || keyDocId) + "\"?")) return;
     await deleteDoc(doc(db, "keys", keyDocId));
-    await Promise.all([refreshStockSnapshotOnce(), window.onOpenAdminTab()]);
+    await rebuildStockSummaryDoc();
+    await Promise.all([loadStockSummaryLight(), window.onOpenAdminTab()]);
   };
 
   window.filterAdminKeys = function (scope) {
@@ -1698,8 +1698,9 @@
     const batch = writeBatch(db);
     checked.forEach(function (cb) { batch.delete(doc(db, "keys", cb.value)); });
     await batch.commit();
+    await rebuildStockSummaryDoc();
     showMsg("Đã xóa " + checked.length + " key.", fbMap[scope]);
-    await Promise.all([refreshStockSnapshotOnce(), window.onOpenAdminTab()]);
+    await Promise.all([loadStockSummaryLight(), window.onOpenAdminTab()]);
   };
 
   window.onOpenAdminTab = async function () {
