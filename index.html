@@ -511,7 +511,7 @@
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
-    collection, getDocs, query, where, limit, increment, serverTimestamp, runTransaction, writeBatch, onSnapshot
+    collection, getDocs, query, where, limit, serverTimestamp, runTransaction, writeBatch, onSnapshot
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -538,7 +538,6 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  const stockMetaRef = doc(db, "meta", "stock_summary");
 
   let currentUser = null;
   let currentDisplayName = "";
@@ -714,7 +713,6 @@
       ctvBtn.textContent = busy ? "⏳ Đang xử lý..." : "Mua Key CTV (330đ/key)";
     }
   }
-
   function updateStockBadgesUI() {
     const bulkCount = stockMap[BULK_PRODUCT_ID] || 0;
     const ctvCount = stockMap[CTV_PRODUCT_ID] || 0;
@@ -728,13 +726,16 @@
     if (impCtv) impCtv.textContent = ctvCount + " key";
   }
 
-  async function rebuildStockSummaryDoc() {
-    const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false), limit(2500)));
+  function countUnsoldKeysFromSnapshot(unsoldSnap) {
     const counts = {};
     const seenByProd = {};
+    const expiredRefs = [];
     unsoldSnap.forEach(function (d) {
       const kd = d.data();
-      if (isExpiredKey(kd)) return;
+      if (isExpiredKey(kd)) {
+        expiredRefs.push(d.ref);
+        return;
+      }
       const pid = kd.productId || "";
       const code = String(kd.code || "").trim();
       if (!code) return;
@@ -744,20 +745,21 @@
         counts[pid] = (counts[pid] || 0) + 1;
       }
     });
-    await setDoc(stockMetaRef, { counts, updatedAt: serverTimestamp() });
-    return counts;
+    return { counts, expiredRefs };
   }
 
-  async function loadStockSummaryLight() {
-    const snap = await getDoc(stockMetaRef);
-    if (snap.exists() && snap.data() && typeof snap.data().counts === "object") {
-      stockMap = Object.assign({}, snap.data().counts);
-    } else {
-      stockMap = await rebuildStockSummaryDoc();
-    }
+  async function refreshStockSnapshotOnce() {
+    const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false), limit(2500)));
+    const { counts, expiredRefs } = countUnsoldKeysFromSnapshot(unsoldSnap);
+    stockMap = counts;
     syncSharedState();
     updateStockBadgesUI();
     renderProductsUI();
+    if (expiredRefs.length && isAdmin()) {
+      const batch = writeBatch(db);
+      expiredRefs.slice(0, 80).forEach(function (ref) { batch.delete(ref); });
+      batch.commit().catch(function () {});
+    }
   }
 
   function startRealtimeCatalog() {
@@ -776,7 +778,7 @@
       syncSharedState();
       renderProductsUI();
     });
-    loadStockSummaryLight().catch(function () {});
+    refreshStockSnapshotOnce().catch(function () {});
   }
 
   function renderProductsUI() {
@@ -805,7 +807,7 @@
     let opts = "";
     for (let i = 0; i < productsCache.length; i++) {
       const item = productsCache[i];
-      const st = Math.max(0, Number(stockMap[item.id] || 0));
+      const st = stockMap[item.id] || 0;
       const isSel = item.id === selectedProductId ? "selected" : "";
       gridHtml += `<div class="pkg-tile ${isSel}" data-id="${item.id}" onclick="selectProductTile('${item.id}')"><div class="pkg-tile-name">${item.name}</div><div class="pkg-tile-price">${item.price.toLocaleString("vi-VN")}đ</div><div class="pkg-tile-stock">Còn ${st}</div></div>`;
       opts += `<option value="${item.id}">${item.name} (${item.price.toLocaleString("vi-VN")}đ)</option>`;
@@ -961,9 +963,7 @@
       currentBalance = txResult.nextBalance;
       leaderboardCacheAt = 0;
       document.getElementById("statBalance").textContent = currentBalance.toLocaleString("vi-VN") + "đ";
-      await updateDoc(stockMetaRef, { ["counts." + productId]: increment(-qty) }).catch(function () { return rebuildStockSummaryDoc(); });
-      await loadStockSummaryLight();
-
+      await refreshStockSnapshotOnce();
       showMsg("Mua thành công " + productTitle + " (" + totalPrice.toLocaleString("vi-VN") + "đ)!", errId);
       openKeyModal(productTitle, txResult.boughtCodes.join("\n"), txResult.nowText);
       if (typeof afterSuccessFn === "function") afterSuccessFn();
@@ -1326,7 +1326,6 @@
       el.innerHTML = "<div style='color:#94a3b8; font-size:13px;'>Không tải được bảng xếp hạng: " + (e && e.message ? e.message : "") + "</div>";
     }
   };
-
   async function findUserDocByInput(rawTarget) {
     const trimmed = String(rawTarget || "").trim();
     const cleanInput = trimmed.toLowerCase();
@@ -1532,11 +1531,9 @@
     const name = document.getElementById("prodName").value.trim();
     const price = Number(document.getElementById("prodPrice").value);
     if (!name || price <= 0) return showErr("Nhập đủ tên gói và giá hợp lệ.", "adminProdFeedback");
-    const ref = await addDoc(collection(db, "products"), { name, price, createdAt: serverTimestamp() });
-    await setDoc(stockMetaRef, { counts: { [ref.id]: 0 } }, { merge: true });
+    await addDoc(collection(db, "products"), { name, price, createdAt: serverTimestamp() });
     document.getElementById("prodName").value = ""; document.getElementById("prodPrice").value = "";
     showMsg("Đã thêm gói hàng mới!", "adminProdFeedback");
-    await loadStockSummaryLight();
   };
 
   window.deleteCurrentSelectedProduct = async function () {
@@ -1549,8 +1546,7 @@
     keysSnap.forEach(function (d) { batch.delete(d.ref); });
     batch.delete(doc(db, "products", productId));
     await batch.commit();
-    await rebuildStockSummaryDoc();
-    await loadStockSummaryLight();
+    await refreshStockSnapshotOnce();
     showMsg("Đã xóa gói thành công.", "adminImportFeedback");
   };
 
@@ -1587,9 +1583,8 @@
       }
 
       document.getElementById(inputId).value = "";
-      await updateDoc(stockMetaRef, { ["counts." + productId]: increment(toAdd.length) }).catch(function () { return rebuildStockSummaryDoc(); });
-      await loadStockSummaryLight();
       showMsg("Đã nhập " + toAdd.length + " key mới vào " + labelDesc + (skippedCount > 0 ? (" (bỏ qua " + skippedCount + " key trùng)") : "") + "!", fbId);
+      await refreshStockSnapshotOnce();
     } catch (e) {
       showErr("Lỗi nhập key: " + (e && e.message ? e.message : String(e)), fbId);
     } finally {
@@ -1616,7 +1611,6 @@
     updateStockBadgesUI();
     renderProductsUI();
   };
-
   function getUniqueAdminKeys(docsList) {
     const seen = new Set();
     const uniqueDocs = [];
@@ -1657,16 +1651,14 @@
   async function loadAdminPoolKeys(productId, countElId, listElId, scope) {
     const snap = await getDocs(query(collection(db, "keys"), where("productId", "==", productId), where("sold", "==", false), limit(120)));
     const valid = snap.docs.filter(function (d) { return !isExpiredKey(d.data()); });
-    const totalShown = Number(stockMap[productId] || valid.length);
-    document.getElementById(countElId).textContent = totalShown + " key";
+    document.getElementById(countElId).textContent = valid.length + " key";
     document.getElementById(listElId).innerHTML = valid.length ? buildKeyRowsHtml(valid, scope) : "<div style='color:#94a3b8; font-size:13px;'>Kho trống.</div>";
   }
 
   window.deleteKey = async function (keyDocId, keyCode, scope) {
     if (!isAdmin() || !confirm("Xóa key \"" + (keyCode || keyDocId) + "\"?")) return;
     await deleteDoc(doc(db, "keys", keyDocId));
-    await rebuildStockSummaryDoc();
-    await Promise.all([loadStockSummaryLight(), window.onOpenAdminTab()]);
+    await Promise.all([refreshStockSnapshotOnce(), window.onOpenAdminTab()]);
   };
 
   window.filterAdminKeys = function (scope) {
@@ -1698,9 +1690,8 @@
     const batch = writeBatch(db);
     checked.forEach(function (cb) { batch.delete(doc(db, "keys", cb.value)); });
     await batch.commit();
-    await rebuildStockSummaryDoc();
     showMsg("Đã xóa " + checked.length + " key.", fbMap[scope]);
-    await Promise.all([loadStockSummaryLight(), window.onOpenAdminTab()]);
+    await Promise.all([refreshStockSnapshotOnce(), window.onOpenAdminTab()]);
   };
 
   window.onOpenAdminTab = async function () {
