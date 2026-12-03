@@ -221,11 +221,11 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 style="margin:0;">📦 Mua Tùy Chọn (500đ/key)</h2>
+          <h2 id="bulkCardTitle" style="margin:0;">📦 Mua Tùy Chọn (500đ/key)</h2>
           <span id="bulkStockBadge" style="font-size:12px; background:#1e293b; padding:4px 8px; border-radius:8px; color:#38bdf8;">Kho sỉ: 0 key</span>
         </div>
         <div style="font-size:12.5px; color:#94a3b8; margin-top:6px;">
-          Mua từ 20 key trở lên • Thành tiền: <b id="bulkCalcText" style="color:#38bdf8;">0đ</b>
+          Mua từ <span id="bulkMinQtyLabel">20</span> key trở lên • Thành tiền: <b id="bulkCalcText" style="color:#38bdf8;">0đ</b>
         </div>
         <input id="bulkQtyInput" type="number" min="20" step="1" placeholder="Nhập số lượng key (tối thiểu 20 key)" oninput="updateBulkCalc()" />
         <button id="buyBulkBtn" class="green" onclick="buyBulkKeys()">Mua tùy chọn</button>
@@ -234,7 +234,7 @@
 
       <div class="card" style="border-color:#f59e0b;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h2 style="margin:0; color:#fbbf24;">⭐ Mua Key CTV (330đ/key)</h2>
+          <h2 id="ctvCardTitle" style="margin:0; color:#fbbf24;">⭐ Mua Key CTV (330đ/key)</h2>
           <span id="ctvStockBadge" style="font-size:12px; background:#451a03; border:1px solid #f59e0b; padding:4px 8px; border-radius:8px; color:#fbbf24;">Kho CTV: 0 key</span>
         </div>
         <div style="font-size:12.5px; color:#94a3b8; margin-top:6px;">
@@ -245,7 +245,6 @@
         <div id="ctvBuyFeedback" class="err"></div>
       </div>
     </div>
-
     <div id="tabPanel_keys" style="display:none;">
       <div class="card">
         <h2>📋 Danh Sách Key Của Tôi</h2>
@@ -279,24 +278,37 @@
         <div id="importPagePkgFeedback" class="err"></div>
 
         <div class="item" style="margin-top:14px; border-color:#22c55e;">
-          <h3 style="color:#4ade80;">2. Nhập kho Tùy chọn (500đ/key) — Còn: <span id="importTabBulkStockText">0 key</span></h3>
+          <h3 style="color:#4ade80;">2. Nhập kho Tùy chọn (<span id="importBulkPriceLabel">500</span>đ/key) — Còn: <span id="importTabBulkStockText">0 key</span></h3>
           <textarea id="importPageBulkTextarea" rows="3" placeholder="KEY-SI-001&#10;KEY-SI-002"></textarea>
           <button id="importPageBulkBtn" class="green" onclick="importBulkFromDedicatedTab()">Nhập kho Tùy chọn</button>
           <div id="importPageBulkFeedback" class="err"></div>
         </div>
 
         <div class="item" style="margin-top:14px; border-color:#f59e0b;">
-          <h3 style="color:#fbbf24;">3. Nhập kho CTV (330đ/key) — Còn: <span id="importTabCtvStockText">0 key</span></h3>
+          <h3 style="color:#fbbf24;">3. Nhập kho CTV (<span id="importCtvPriceLabel">330</span>đ/key) — Còn: <span id="importTabCtvStockText">0 key</span></h3>
           <textarea id="importPageCtvTextarea" rows="3" placeholder="KEY-CTV-001&#10;KEY-CTV-002"></textarea>
           <button id="importPageCtvBtn" class="amber" onclick="importCtvFromDedicatedTab()">Nhập kho CTV</button>
           <div id="importPageCtvFeedback" class="err"></div>
         </div>
       </div>
     </div>
+
     <div id="tabPanel_admin" style="display:none;">
       <div class="card">
         <h2>🛡️ Quản lý Admin</h2>
         <p style="font-size:12.5px; color:#94a3b8; margin-top:0;">Nhập key đã tách riêng sang tab <b>📥 Nhập Kho Key</b>.</p>
+
+        <div class="item" style="border-color:#10b981;">
+          <h3 style="color:#34d399;">💲 Chỉnh sửa giá Mua Tùy Chọn & Mua CTV</h3>
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Đơn giá Mua Tùy Chọn (VNĐ/key):</div>
+          <input id="adminEditBulkPriceInput" type="number" min="1" step="1" placeholder="VD: 500" />
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Số lượng tối thiểu Mua Tùy Chọn (key):</div>
+          <input id="adminEditBulkMinQtyInput" type="number" min="1" step="1" placeholder="VD: 20" />
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Đơn giá Mua Key CTV (VNĐ/key):</div>
+          <input id="adminEditCtvPriceInput" type="number" min="1" step="1" placeholder="VD: 330" />
+          <button id="adminSavePricingBtn" class="green" onclick="adminSaveSpecialPricing()">💾 Lưu Bảng Giá Mới</button>
+          <div id="adminPricingFeedback" class="err"></div>
+        </div>
 
         <div id="adminRoleSection" class="item" style="border-color:#a855f7;">
           <h3 style="color:#c084fc;">Phân quyền Admin</h3>
@@ -394,6 +406,9 @@
   window.__stockMap = {};
   window.__selectedProductId = "";
   window.__isPurchasing = false;
+  window.__bulkUnitPrice = 500;
+  window.__bulkMinQty = 20;
+  window.__ctvUnitPrice = 330;
 
   function formatKeysOnePerLine(rawText) {
     const cleaned = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
@@ -527,13 +542,14 @@
   const ROOT_ADMIN_EMAIL = "htheanh817@gmail.com";
   const INTERNAL_DOMAIN = "htheanh.shop";
   const BULK_PRODUCT_ID = "bulk_400";
-  const BULK_MIN_QTY = 20;
-  const BULK_UNIT_PRICE = 500;
   const CTV_PRODUCT_ID = "ctv_330";
-  const CTV_UNIT_PRICE = 330;
   const KEY_TTL_DAYS = 30;
   const KEY_TTL_MS = KEY_TTL_DAYS * 24 * 60 * 60 * 1000;
   const MAX_KEYS_PER_TX = 240;
+
+  let bulkMinQty = 20;
+  let bulkUnitPrice = 500;
+  let ctvUnitPrice = 330;
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
@@ -560,6 +576,61 @@
     window.__stockMap = stockMap;
     window.__selectedProductId = selectedProductId;
     window.__isPurchasing = isPurchasing;
+    window.__bulkUnitPrice = bulkUnitPrice;
+    window.__bulkMinQty = bulkMinQty;
+    window.__ctvUnitPrice = ctvUnitPrice;
+  }
+
+  function applySpecialPricingUI() {
+    const bulkFmt = bulkUnitPrice.toLocaleString("vi-VN");
+    const ctvFmt = ctvUnitPrice.toLocaleString("vi-VN");
+
+    const bulkTitle = document.getElementById("bulkCardTitle");
+    const bulkMinLbl = document.getElementById("bulkMinQtyLabel");
+    const bulkInput = document.getElementById("bulkQtyInput");
+    const ctvTitle = document.getElementById("ctvCardTitle");
+    const buyCtvBtn = document.getElementById("buyCtvBtn");
+    const impBulkLbl = document.getElementById("importBulkPriceLabel");
+    const impCtvLbl = document.getElementById("importCtvPriceLabel");
+
+    if (bulkTitle) bulkTitle.textContent = "📦 Mua Tùy Chọn (" + bulkFmt + "đ/key)";
+    if (bulkMinLbl) bulkMinLbl.textContent = String(bulkMinQty);
+    if (bulkInput) {
+      bulkInput.min = String(bulkMinQty);
+      bulkInput.placeholder = "Nhập số lượng key (tối thiểu " + bulkMinQty + " key)";
+    }
+    if (ctvTitle) ctvTitle.textContent = "⭐ Mua Key CTV (" + ctvFmt + "đ/key)";
+    if (buyCtvBtn && !isPurchasing) buyCtvBtn.textContent = "Mua Key CTV (" + ctvFmt + "đ/key)";
+    if (impBulkLbl) impBulkLbl.textContent = bulkFmt;
+    if (impCtvLbl) impCtvLbl.textContent = ctvFmt;
+
+    const editBulkPrice = document.getElementById("adminEditBulkPriceInput");
+    const editBulkMin = document.getElementById("adminEditBulkMinQtyInput");
+    const editCtvPrice = document.getElementById("adminEditCtvPriceInput");
+    if (editBulkPrice && document.activeElement !== editBulkPrice) editBulkPrice.value = String(bulkUnitPrice);
+    if (editBulkMin && document.activeElement !== editBulkMin) editBulkMin.value = String(bulkMinQty);
+    if (editCtvPrice && document.activeElement !== editCtvPrice) editCtvPrice.value = String(ctvUnitPrice);
+
+    if (typeof window.updateBulkCalc === "function") window.updateBulkCalc();
+    if (typeof window.updateCtvCalc === "function") window.updateCtvCalc();
+  }
+
+  function startRealtimePricing() {
+    onSnapshot(doc(db, "settings", "shop_pricing"), function (snap) {
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        const bPrice = Number(d.bulkUnitPrice);
+        const bMin = Number(d.bulkMinQty);
+        const cPrice = Number(d.ctvUnitPrice);
+        if (Number.isFinite(bPrice) && bPrice > 0) bulkUnitPrice = Math.round(bPrice);
+        if (Number.isInteger(bMin) && bMin >= 1) bulkMinQty = bMin;
+        if (Number.isFinite(cPrice) && cPrice > 0) ctvUnitPrice = Math.round(cPrice);
+      }
+      syncSharedState();
+      applySpecialPricingUI();
+    }, function () {
+      applySpecialPricingUI();
+    });
   }
 
   function isRootAdmin() { return Boolean(currentUser && currentUser.email === ROOT_ADMIN_EMAIL); }
@@ -710,9 +781,10 @@
     }
     if (ctvBtn) {
       ctvBtn.disabled = busy;
-      ctvBtn.textContent = busy ? "⏳ Đang xử lý..." : "Mua Key CTV (330đ/key)";
+      ctvBtn.textContent = busy ? "⏳ Đang xử lý..." : ("Mua Key CTV (" + ctvUnitPrice.toLocaleString("vi-VN") + "đ/key)");
     }
   }
+
   function updateStockBadgesUI() {
     const bulkCount = stockMap[BULK_PRODUCT_ID] || 0;
     const ctvCount = stockMap[CTV_PRODUCT_ID] || 0;
@@ -1067,9 +1139,9 @@
     document.getElementById("bulkFeedback").style.display = "none";
     if (!Number.isFinite(qty) || qty <= 0) { calcEl.textContent = "0đ"; return; }
     let note = "";
-    if (qty < BULK_MIN_QTY) note = " (tối thiểu " + BULK_MIN_QTY + " key)";
+    if (qty < bulkMinQty) note = " (tối thiểu " + bulkMinQty + " key)";
     else if (qty > MAX_KEYS_PER_TX) note = " (tối đa " + MAX_KEYS_PER_TX + " key/lần)";
-    calcEl.textContent = (qty * BULK_UNIT_PRICE).toLocaleString("vi-VN") + "đ" + note;
+    calcEl.textContent = (qty * bulkUnitPrice).toLocaleString("vi-VN") + "đ" + note;
   };
 
   window.updateCtvCalc = function () {
@@ -1077,7 +1149,7 @@
     const calcEl = document.getElementById("ctvCalcText");
     document.getElementById("ctvBuyFeedback").style.display = "none";
     if (!Number.isFinite(qty) || qty <= 0) { calcEl.textContent = "0đ"; return; }
-    calcEl.textContent = (qty * CTV_UNIT_PRICE).toLocaleString("vi-VN") + "đ";
+    calcEl.textContent = (qty * ctvUnitPrice).toLocaleString("vi-VN") + "đ";
   };
 
   window.buySelectedProduct = async function () {
@@ -1104,15 +1176,15 @@
     const errId = "bulkFeedback";
     if (!requireLoginAction(errId, "Vui lòng đăng nhập để mua key tùy chọn.")) return;
     const qty = Number(document.getElementById("bulkQtyInput").value);
-    if (!Number.isInteger(qty) || qty < BULK_MIN_QTY || qty > MAX_KEYS_PER_TX) {
-      return showErr("Gói tùy chọn yêu cầu mua từ " + BULK_MIN_QTY + " đến " + MAX_KEYS_PER_TX + " key.", errId);
+    if (!Number.isInteger(qty) || qty < bulkMinQty || qty > MAX_KEYS_PER_TX) {
+      return showErr("Gói tùy chọn yêu cầu mua từ " + bulkMinQty + " đến " + MAX_KEYS_PER_TX + " key.", errId);
     }
 
     await purchaseKeysFastAtomic({
       productId: BULK_PRODUCT_ID,
-      productTitle: "Gói tùy chọn " + qty + " key (500đ/key)",
+      productTitle: "Gói tùy chọn " + qty + " key (" + bulkUnitPrice.toLocaleString("vi-VN") + "đ/key)",
       qty,
-      unitPrice: BULK_UNIT_PRICE,
+      unitPrice: bulkUnitPrice,
       errId,
       afterSuccessFn: function () { document.getElementById("bulkQtyInput").value = ""; window.updateBulkCalc(); }
     });
@@ -1122,15 +1194,15 @@
     clearInlineFeedbacks();
     const errId = "ctvBuyFeedback";
     if (!requireLoginAction(errId, "Vui lòng đăng nhập để mua key CTV.")) return;
-    if (!canBuyCtv()) return showErr("Gói Key CTV (330đ/key) chỉ dành cho CTV!", errId);
+    if (!canBuyCtv()) return showErr("Gói Key CTV (" + ctvUnitPrice.toLocaleString("vi-VN") + "đ/key) chỉ dành cho CTV!", errId);
     const qty = Number(document.getElementById("ctvQtyInput").value);
     if (!Number.isInteger(qty) || qty < 1) return showErr("Vui lòng nhập số lượng key nguyên từ 1 trở lên.", errId);
 
     await purchaseKeysFastAtomic({
       productId: CTV_PRODUCT_ID,
-      productTitle: "Gói CTV " + qty + " key (330đ/key)",
+      productTitle: "Gói CTV " + qty + " key (" + ctvUnitPrice.toLocaleString("vi-VN") + "đ/key)",
       qty,
-      unitPrice: CTV_UNIT_PRICE,
+      unitPrice: ctvUnitPrice,
       errId,
       afterSuccessFn: function () { document.getElementById("ctvQtyInput").value = ""; window.updateCtvCalc(); }
     });
@@ -1326,6 +1398,53 @@
       el.innerHTML = "<div style='color:#94a3b8; font-size:13px;'>Không tải được bảng xếp hạng: " + (e && e.message ? e.message : "") + "</div>";
     }
   };
+  window.adminSaveSpecialPricing = async function () {
+    clearInlineFeedbacks();
+    if (!isAdmin()) return showErr("Chỉ Admin mới có quyền chỉnh sửa giá.", "adminPricingFeedback");
+
+    const newBulkPrice = Math.round(Number(document.getElementById("adminEditBulkPriceInput").value));
+    const newBulkMin = Math.floor(Number(document.getElementById("adminEditBulkMinQtyInput").value));
+    const newCtvPrice = Math.round(Number(document.getElementById("adminEditCtvPriceInput").value));
+
+    if (!Number.isFinite(newBulkPrice) || newBulkPrice < 1) {
+      return showErr("Đơn giá Mua Tùy Chọn phải lớn hơn 0đ.", "adminPricingFeedback");
+    }
+    if (!Number.isInteger(newBulkMin) || newBulkMin < 1 || newBulkMin > MAX_KEYS_PER_TX) {
+      return showErr("Số lượng tối thiểu Mua Tùy Chọn phải từ 1 đến " + MAX_KEYS_PER_TX + " key.", "adminPricingFeedback");
+    }
+    if (!Number.isFinite(newCtvPrice) || newCtvPrice < 1) {
+      return showErr("Đơn giá Mua Key CTV phải lớn hơn 0đ.", "adminPricingFeedback");
+    }
+
+    const btn = document.getElementById("adminSavePricingBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang lưu giá..."; }
+
+    try {
+      await setDoc(doc(db, "settings", "shop_pricing"), {
+        bulkUnitPrice: newBulkPrice,
+        bulkMinQty: newBulkMin,
+        ctvUnitPrice: newCtvPrice,
+        updatedAt: serverTimestamp(),
+        updatedBy: currentUser ? (currentUser.email || currentUser.uid) : ""
+      }, { merge: true });
+
+      bulkUnitPrice = newBulkPrice;
+      bulkMinQty = newBulkMin;
+      ctvUnitPrice = newCtvPrice;
+      syncSharedState();
+      applySpecialPricingUI();
+      showMsg(
+        "Đã cập nhật bảng giá: Tùy chọn " + newBulkPrice.toLocaleString("vi-VN") +
+        "đ/key (tối thiểu " + newBulkMin + " key) • CTV " + newCtvPrice.toLocaleString("vi-VN") + "đ/key!",
+        "adminPricingFeedback"
+      );
+    } catch (e) {
+      showErr("Lỗi lưu bảng giá: " + (e && e.message ? e.message : String(e)), "adminPricingFeedback");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "💾 Lưu Bảng Giá Mới"; }
+    }
+  };
+
   async function findUserDocByInput(rawTarget) {
     const trimmed = String(rawTarget || "").trim();
     const cleanInput = trimmed.toLowerCase();
@@ -1418,6 +1537,7 @@
       }
     }
   };
+
   async function loadAdminList() {
     const box = document.getElementById("adminListBox");
     if (!box) return;
@@ -1497,7 +1617,6 @@
     await window.loadCtvList();
     showMsg(makeCtv ? ("Đã thêm \"" + label + "\" làm CTV!") : ("Đã gỡ quyền CTV của \"" + label + "\"."), "adminCtvFeedback");
   };
-
   window.adminResetBalance = async function () {
     clearInlineFeedbacks();
     if (!isAdmin()) return;
@@ -1696,6 +1815,7 @@
 
   window.onOpenAdminTab = async function () {
     if (!isAdmin()) return;
+    applySpecialPricingUI();
     await Promise.all([
       loadAdminList(),
       window.loadCtvList(),
@@ -1705,6 +1825,7 @@
     ]);
   };
 
+  startRealtimePricing();
   startRealtimeCatalog();
 
   onAuthStateChanged(auth, function (user) {
