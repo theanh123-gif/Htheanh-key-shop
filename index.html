@@ -23,6 +23,12 @@
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.green { background: #16a34a; }
     button.green:hover { background: #15803d; }
+    button.purple { background: #9333ea; }
+    button.purple:hover { background: #7e22ce; }
+    button.amber { background: #d97706; color: #fff; }
+    button.amber:hover { background: #b45309; }
+    button.red { background: #dc2626; }
+    button.red:hover { background: #b91c1c; }
     button.dark { background: #334155; }
     button.dark:hover { background: #475569; }
     button.pink { background: linear-gradient(90deg, #ec4899, #8b5cf6); }
@@ -36,7 +42,9 @@
       white-space: pre-line; word-break: break-all;
     }
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    .stat-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; position: relative; }
+    .stat-box {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; position: relative;
+    }
     .stat-label { font-size: 12.5px; color: #94a3b8; margin-bottom: 6px; }
     .stat-val { font-size: 20px; font-weight: bold; }
     .c-green { color: #4ade80; }
@@ -47,13 +55,16 @@
       position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
       width: auto; margin: 0; padding: 6px 12px; font-size: 12.5px; border-radius: 8px; background: #16a34a;
     }
+    .mini-nap-btn:hover { background: #15803d; }
     .profile-top { display: flex; align-items: center; gap: 12px; }
     .avatar-circle {
       width: 48px; height: 48px; border-radius: 50%; background: #3b82f6;
       display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #fff; flex-shrink: 0;
     }
     .profile-name { font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .role-badge { font-size: 11.5px; background: #334155; color: #e2e8f0; padding: 2px 8px; border-radius: 999px; }
+    .role-badge { font-size: 11.5px; background: #334155; color: #e2e8f0; padding: 2px 8px; border-radius: 999px; font-weight: normal; }
+    .ctv-badge { font-size: 11px; background: #451a03; color: #fbbf24; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
+    .admin-badge { font-size: 11px; background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
     .profile-sub { font-size: 13px; color: #94a3b8; margin-top: 3px; }
     .header-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
     .header-btns button { margin: 0; padding: 10px 8px; font-size: 13.5px; }
@@ -66,10 +77,11 @@
     .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
     .pkg-tile {
       background: #172033; border: 1.5px solid #334155; border-radius: 12px;
-      padding: 14px 10px; text-align: center; cursor: pointer;
+      padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.15s;
     }
+    .pkg-tile:hover { border-color: #64748b; }
     .pkg-tile.selected { background: #1e293b; border-color: #f43f5e; box-shadow: 0 0 0 1px #f43f5e; }
-    .pkg-tile-name { font-size: 15px; font-weight: bold; }
+    .pkg-tile-name { font-size: 15px; font-weight: bold; color: #f8fafc; }
     .pkg-tile-price { font-size: 17px; font-weight: 800; color: #fb7185; margin: 4px 0; }
     .pkg-tile-stock { font-size: 12px; color: #94a3b8; }
     .qty-row { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; margin-top: 6px; }
@@ -79,397 +91,50 @@
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; margin-bottom: 8px;
     }
-    .rank-buyer { font-size: 14px; font-weight: bold; }
+    .rank-buyer { font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    .toolbar button { width: auto; flex: 1; margin: 0; padding: 8px 10px; font-size: 12.5px; }
+    .key-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 8px; background: #111827; border: 1px solid #1f2937; margin-bottom: 6px;
+    }
+    .key-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .key-check { width: auto; margin: 0; transform: scale(1.15); cursor: pointer; }
+    .key-code { font-family: Consolas, monospace; font-size: 12.5px; color: #fde047; word-break: break-all; }
+    .key-age { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .ctv-chip {
+      display: inline-block; background: #172554; border: 1px solid #3b82f6; color: #93c5fd;
+      font-size: 12px; padding: 4px 8px; border-radius: 8px; margin: 0 6px 6px 0;
+    }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
     }
     .modal-card {
       width: 100%; max-width: 440px; background: #1e293b; border: 1px solid #475569;
-      border-radius: 14px; padding: 18px;
+      border-radius: 14px; padding: 18px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
     }
     .contact-box {
       background: #0f172a; border: 1px solid #38bdf8; border-radius: 12px;
       padding: 14px; margin: 12px 0; line-height: 1.65; font-size: 13.5px;
     }
+    .contact-line { margin-bottom: 6px; color: #e2e8f0; }
+    .contact-line:last-child { margin-bottom: 0; }
+    .lag-notice {
+      background: #172554; border: 1px solid #3b82f6; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 14px; font-size: 13px; color: #dbeafe;
+    }
+    .lag-notice-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .lag-notice-actions button { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; }
+    #globalErrBox {
+      background: #450a0a; border: 1px solid #ef4444; color: #fecaca;
+      padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; display: none; font-size: 13px;
+    }
+    #shopArea { display: block; }
+    #authBox { display: none; }
     @media (max-width: 520px) {
       .header-btns { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body>
-<div class="wrap">
-  <div id="keyModalBackdrop" class="modal-backdrop">
-    <div class="modal-card">
-      <div style="color:#4ade80; font-size:18px; font-weight:800;">🎉 Mua Key Thành Công!</div>
-      <div id="keyModalMeta" style="font-size:12.5px; color:#94a3b8; margin-top:4px;"></div>
-      <div id="keyModalCode" class="key-box" style="font-size:15px; margin:12px 0;"></div>
-      <button class="green" onclick="copyModalKey()">📋 Copy Mã Key</button>
-      <button class="dark" style="margin-top:8px;" onclick="closeKeyModal()">Đóng</button>
-    </div>
-  </div>
-
-  <div id="napModalBackdrop" class="modal-backdrop">
-    <div class="modal-card">
-      <div style="color:#4ade80; font-size:18px; font-weight:800;">💬 Liên Hệ Nạp Tiền</div>
-      <div class="contact-box">
-        <div>📱 <b>Zalo:</b> <span style="color:#38bdf8; font-weight:800;">0346064370</span></div>
-        <div>🎵 <b>TikTok:</b> <span style="color:#fb7185; font-weight:800;">@toilanguoithatt</span></div>
-        <div id="napMemoBox" style="color:#fde047; font-size:12.5px; margin-top:8px;">Tài khoản: htheanh</div>
-      </div>
-      <button class="dark" onclick="closeNapModal()">Đóng</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="profile-top">
-      <div class="avatar-circle">H</div>
-      <div>
-        <div class="profile-name">
-          <span id="profileDisplayName">htheanh</span>
-          <span class="role-badge">Quản trị viên</span>
-        </div>
-        <div class="profile-sub">Cửa hàng key tự động HTHEANH</div>
-      </div>
-    </div>
-    <div class="header-btns">
-      <button class="green" onclick="openNapModal()">💳 Nạp Tiền</button>
-      <button class="dark" onclick="switchTab('daily_topup')">💸 Nạp Trong Ngày</button>
-      <button class="dark" onclick="switchTab('admin')">🛡️ Admin</button>
-    </div>
-  </div>
-
-  <div class="stats-grid">
-    <div class="stat-box">
-      <div class="stat-label">💰 Số dư khả dụng</div>
-      <div id="statBalance" class="stat-val c-green">0đ</div>
-      <button class="mini-nap-btn" onclick="openNapModal()">+ Nạp</button>
-    </div>
-    <div class="stat-box">
-      <div class="stat-label">🛍️ Tổng tiền đã mua</div>
-      <div id="statTotalSpent" class="stat-val c-yellow">0đ</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-label">🔑 Tổng key đã mua</div>
-      <div id="statTotalKeys" class="stat-val c-pink">0</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-label">💳 Tổng tiền đã nạp</div>
-      <div id="statTotalDeposited" class="stat-val c-blue">0đ</div>
-    </div>
-  </div>
-
-  <div class="tabs-bar">
-    <button id="tabBtn_buy" class="tab-btn active" onclick="switchTab('buy')">⚡ Mua Key Mới</button>
-    <button id="tabBtn_keys" class="tab-btn" onclick="switchTab('keys')">📋 Key Của Tôi</button>
-    <button id="tabBtn_history" class="tab-btn" onclick="switchTab('history')">🕒 Biến Động Số Dư</button>
-    <button id="tabBtn_daily_topup" class="tab-btn" onclick="switchTab('daily_topup')">💸 Nạp Trong Ngày</button>
-    <button id="tabBtn_import" class="tab-btn" onclick="switchTab('import')">📥 Nhập Kho</button>
-    <button id="tabBtn_admin" class="tab-btn" onclick="switchTab('admin')">🛡️ Quản lý Admin</button>
-  </div>
-
-  <div id="tabPanel_buy">
-    <div class="card">
-      <h2>⚡ Mua Mã Key Tự Động</h2>
-      <div style="font-size:13px; color:#cbd5e1; margin-bottom:8px;">1. Chọn Gói Key:</div>
-      <div id="pkgGridContainer" class="pkg-grid"></div>
-      <div style="font-size:13px; color:#cbd5e1; margin-bottom:6px; margin-top:10px;">2. Số Lượng Key Muốn Mua:</div>
-      <div class="qty-row">
-        <button type="button" class="dark" onclick="stepSelectedPkgQty(-1)">-</button>
-        <input id="selectedPkgQtyInput" type="number" min="1" step="1" value="1" oninput="updateSelectedPkgSummary()" />
-        <button type="button" class="dark" onclick="stepSelectedPkgQty(1)">+</button>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:13.5px;">
-        <span style="color:#94a3b8;">Thanh toán: <b id="selectedPkgSummary" style="color:#f8fafc;">Chưa chọn gói</b></span>
-        <b id="selectedPkgTotal" style="color:#fb7185; font-size:16px;">0đ</b>
-      </div>
-      <button class="pink" style="margin-top:10px;" onclick="buySelectedProduct()">⚡ Mua Key Ngay</button>
-      <div id="buyPkgFeedback" class="err"></div>
-    </div>
-  </div>
-
-  <div id="tabPanel_keys" style="display:none;">
-    <div class="card">
-      <h2>📋 Danh Sách Key Của Tôi</h2>
-      <div id="ordersList">Chưa có key nào được mua.</div>
-    </div>
-  </div>
-
-  <div id="tabPanel_history" style="display:none;">
-    <div class="card">
-      <h2>🕒 Lịch Sử Biến Động Số Dư</h2>
-      <div id="balanceHistoryList">Chưa có biến động số dư.</div>
-    </div>
-  </div>
-
-  <div id="tabPanel_daily_topup" style="display:none;">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <h2 style="margin:0;">💸 Xem Ai Đã Nạp Bao Nhiêu Trong Ngày</h2>
-        <span id="dailyTopupDateLabel" style="font-size:12.5px; color:#38bdf8; font-weight:bold;">Hôm nay</span>
-      </div>
-      <div style="font-size:12.5px; color:#94a3b8; margin-top:6px;">
-        Tổng tiền nạp toàn shop hôm nay: <b id="dailyTopupGrandTotal" style="color:#4ade80;">0đ</b>
-      </div>
-      <div id="dailyTopupList" style="margin-top:12px;">Đang tải...</div>
-    </div>
-  </div>
-
-  <div id="tabPanel_import" style="display:none;">
-    <div class="card">
-      <h2>📥 Nhập Kho Key Nhanh</h2>
-      <select id="importPageProdSelect"></select>
-      <textarea id="importPageKeysTextarea" rows="4" placeholder="KEY-111&#10;KEY-222"></textarea>
-      <button onclick="importKeysFromDedicatedTab()">Nhập Key vào gói</button>
-      <div id="importPagePkgFeedback" class="msg"></div>
-    </div>
-  </div>
-
-  <div id="tabPanel_admin" style="display:none;">
-    <div class="card">
-      <h2>🛡️ Quản lý Admin</h2>
-      <div class="item" style="border-color:#38bdf8;">
-        <h3 style="color:#38bdf8;">Cộng số dư & ghi nhận nạp trong ngày</h3>
-        <input id="targetUserInput" type="text" placeholder="Tên tài khoản người nhận (VD: khach01)" />
-        <input id="addAmountInput" type="number" step="1" placeholder="Số tiền cộng VNĐ (VD: 50000)" />
-        <button class="green" onclick="adminAddBalance()">Cộng số dư</button>
-        <div id="adminBalFeedback" class="msg"></div>
-      </div>
-      <h3>Tạo gói Key mới</h3>
-      <input id="prodName" placeholder="Tên gói (VD: 1 Ngày)" />
-      <input id="prodPrice" type="number" placeholder="Giá bán VNĐ (VD: 7000)" />
-      <button class="green" onclick="addProduct()">+ Thêm gói hàng</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  const SHOP_STATE_KEY = "htheanh_shop_state_v1";
-  let latestModalKeyText = "";
-
-  const defaultState = {
-    activeUser: "htheanh",
-    balance: 100000,
-    totalSpent: 0,
-    totalKeys: 0,
-    totalDeposited: 0,
-    products: [
-      { id: "pkg_1d", name: "Key 1 Ngày", price: 7000, stock: ["DEMO-1D-01", "DEMO-1D-02"] },
-      { id: "pkg_7d", name: "Key 7 Ngày", price: 35000, stock: ["DEMO-7D-01"] }
-    ],
-    orders: [],
-    history: [],
-    deposits: []
-  };
-
-  function loadShopState() {
-    try {
-      const raw = localStorage.getItem(SHOP_STATE_KEY);
-      return raw ? Object.assign(structuredClone(defaultState), JSON.parse(raw)) : structuredClone(defaultState);
-    } catch (e) {
-      return structuredClone(defaultState);
-    }
-  }
-
-  let shopState = loadShopState();
-  let selectedProductId = shopState.products[0] ? shopState.products[0].id : "";
-
-  function saveShopState() {
-    localStorage.setItem(SHOP_STATE_KEY, JSON.stringify(shopState));
-  }
-
-  function getTodayKeyVN() {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Ho_Chi_Minh",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).formatToParts(new Date());
-    const y = parts.find(p => p.type === "year")?.value || "2026";
-    const m = parts.find(p => p.type === "month")?.value || "01";
-    const d = parts.find(p => p.type === "day")?.value || "01";
-    return `${y}-${m}-${d}`;
-  }
-
-  function formatKeysOnePerLine(rawText) {
-    return String(rawText || "").replace(/\r\n/g, "\n").trim().split(/\s*\|\s*|\s*,\s*|\n+/).map(s => s.trim()).filter(Boolean).join("\n");
-  }
-
-  function openNapModal() {
-    document.getElementById("napMemoBox").textContent = "Tài khoản: " + (shopState.activeUser || "user");
-    document.getElementById("napModalBackdrop").style.display = "flex";
-  }
-  function closeNapModal() { document.getElementById("napModalBackdrop").style.display = "none"; }
-
-  function openKeyModal(productName, keyText, purchasedAtText) {
-    latestModalKeyText = formatKeysOnePerLine(keyText);
-    document.getElementById("keyModalMeta").textContent = productName + " • " + purchasedAtText;
-    document.getElementById("keyModalCode").textContent = latestModalKeyText;
-    document.getElementById("keyModalBackdrop").style.display = "flex";
-  }
-  function closeKeyModal() { document.getElementById("keyModalBackdrop").style.display = "none"; }
-  function copyModalKey() { if (navigator.clipboard && latestModalKeyText) navigator.clipboard.writeText(latestModalKeyText); }
-
-  function renderDailyTopup() {
-    const todayKey = getTodayKeyVN();
-    const listEl = document.getElementById("dailyTopupList");
-    const totalEl = document.getElementById("dailyTopupGrandTotal");
-    document.getElementById("dailyTopupDateLabel").textContent = "Ngày: " + todayKey;
-
-    const perUser = {};
-    let grandTotal = 0;
-
-    (shopState.deposits || []).forEach(d => {
-      if (d.dayKey !== todayKey) return;
-      const amt = Number(d.amount || 0);
-      if (!Number.isFinite(amt) || amt <= 0) return;
-      const uname = String(d.username || "unknown").trim();
-      if (!perUser[uname]) perUser[uname] = { username: uname, total: 0, times: 0 };
-      perUser[uname].total += amt;
-      perUser[uname].times += 1;
-      grandTotal += amt;
-    });
-
-    totalEl.textContent = grandTotal.toLocaleString("vi-VN") + "đ";
-    const rows = Object.values(perUser).sort((a, b) => b.total - a.total);
-    if (!rows.length) {
-      listEl.innerHTML = `<div class="item" style="color:#94a3b8;">Hôm nay (${todayKey}) chưa có ai nạp tiền.</div>`;
-      return;
-    }
-    listEl.innerHTML = rows.map((r, idx) => `
-      <div class="rank-row">
-        <div>
-          <div class="rank-buyer">#${idx + 1} ${r.username}</div>
-          <div style="font-size:11.5px; color:#94a3b8;">Đã nạp ${r.times} lần trong ngày</div>
-        </div>
-        <div style="font-weight:800; color:#4ade80;">+${r.total.toLocaleString("vi-VN")}đ</div>
-      </div>
-    `).join("");
-  }
-
-  function renderAll() {
-    document.getElementById("profileDisplayName").textContent = shopState.activeUser;
-    document.getElementById("statBalance").textContent = Number(shopState.balance || 0).toLocaleString("vi-VN") + "đ";
-    document.getElementById("statTotalSpent").textContent = Number(shopState.totalSpent || 0).toLocaleString("vi-VN") + "đ";
-    document.getElementById("statTotalKeys").textContent = String(shopState.totalKeys || 0);
-    document.getElementById("statTotalDeposited").textContent = Number(shopState.totalDeposited || 0).toLocaleString("vi-VN") + "đ";
-
-    const grid = document.getElementById("pkgGridContainer");
-    const select = document.getElementById("importPageProdSelect");
-    select.innerHTML = "";
-    grid.innerHTML = shopState.products.map(p => {
-      const opt = document.createElement("option");
-      opt.value = p.id;
-      opt.textContent = `${p.name} (${p.stock.length} key)`;
-      select.appendChild(opt);
-      const cls = p.id === selectedProductId ? "pkg-tile selected" : "pkg-tile";
-      return `
-        <div class="${cls}" onclick="selectProduct('${p.id}')">
-          <div class="pkg-tile-name">${p.name}</div>
-          <div class="pkg-tile-price">${Number(p.price).toLocaleString("vi-VN")}đ</div>
-          <div class="pkg-tile-stock">Còn: ${p.stock.length} key</div>
-        </div>
-      `;
-    }).join("");
-
-    updateSelectedPkgSummary();
-    renderDailyTopup();
-    document.getElementById("ordersList").innerHTML = shopState.orders.length
-      ? shopState.orders.map(o => `<div class="item"><b>${o.productName}</b> (${o.time})<div class="key-box">${o.keys.join("\n")}</div></div>`).join("")
-      : "Chưa có key nào được mua.";
-    document.getElementById("balanceHistoryList").innerHTML = shopState.history.length
-      ? shopState.history.map(h => `<div class="item"><b>${h.text}</b> <span style="color:#94a3b8; font-size:12px;">(${h.time})</span></div>`).join("")
-      : "Chưa có biến động số dư.";
-  }
-
-  function selectProduct(id) { selectedProductId = id; renderAll(); }
-  function stepSelectedPkgQty(delta) {
-    const inp = document.getElementById("selectedPkgQtyInput");
-    inp.value = String(Math.max(1, (Number(inp.value) || 1) + delta));
-    updateSelectedPkgSummary();
-  }
-  function updateSelectedPkgSummary() {
-    const prod = shopState.products.find(p => p.id === selectedProductId);
-    const qty = Math.max(1, Math.floor(Number(document.getElementById("selectedPkgQtyInput").value) || 1));
-    if (!prod) return;
-    document.getElementById("selectedPkgSummary").textContent = `${prod.name} x${qty}`;
-    document.getElementById("selectedPkgTotal").textContent = (prod.price * qty).toLocaleString("vi-VN") + "đ";
-  }
-
-  function buySelectedProduct() {
-    const fb = document.getElementById("buyPkgFeedback");
-    fb.style.display = "none";
-    const prod = shopState.products.find(p => p.id === selectedProductId);
-    const qty = Math.max(1, Math.floor(Number(document.getElementById("selectedPkgQtyInput").value) || 1));
-    if (!prod || prod.stock.length < qty) {
-      fb.textContent = "Kho không đủ key.";
-      fb.style.display = "block";
-      return;
-    }
-    const total = prod.price * qty;
-    if (shopState.balance < total) {
-      fb.textContent = "Số dư không đủ.";
-      fb.style.display = "block";
-      return;
-    }
-    const picked = prod.stock.splice(0, qty);
-    const nowStr = new Date().toLocaleString("vi-VN");
-    shopState.balance -= total;
-    shopState.totalSpent += total;
-    shopState.totalKeys += qty;
-    shopState.orders.unshift({ productName: `${prod.name} x${qty}`, keys: picked, time: nowStr });
-    shopState.history.unshift({ text: `Mua ${prod.name} x${qty} (-${total.toLocaleString("vi-VN")}đ)`, time: nowStr });
-    saveShopState();
-    renderAll();
-    openKeyModal(`${prod.name} x${qty}`, picked.join("\n"), nowStr);
-  }
-
-  function adminAddBalance() {
-    const target = String(document.getElementById("targetUserInput").value || shopState.activeUser || "").trim();
-    const amount = Math.floor(Number(document.getElementById("addAmountInput").value || 0));
-    const fb = document.getElementById("adminBalFeedback");
-    if (!target || !Number.isFinite(amount) || amount <= 0) return;
-    const nowStr = new Date().toLocaleString("vi-VN");
-    shopState.balance += amount;
-    shopState.totalDeposited += amount;
-    shopState.deposits.push({ username: target, amount, dayKey: getTodayKeyVN(), createdAt: Date.now() });
-    shopState.history.unshift({ text: `Nạp cho ${target} (+${amount.toLocaleString("vi-VN")}đ)`, time: nowStr });
-    saveShopState();
-    renderAll();
-    fb.textContent = `Đã cộng +${amount.toLocaleString("vi-VN")}đ cho ${target}`;
-    fb.style.display = "block";
-  }
-
-  function addProduct() {
-    const name = String(document.getElementById("prodName").value || "").trim();
-    const price = Math.floor(Number(document.getElementById("prodPrice").value || 0));
-    if (!name || price <= 0) return;
-    shopState.products.push({ id: "pkg_" + Date.now(), name, price, stock: [] });
-    saveShopState();
-    renderAll();
-  }
-
-  function importKeysFromDedicatedTab() {
-    const pid = document.getElementById("importPageProdSelect").value;
-    const prod = shopState.products.find(p => p.id === pid);
-    const lines = formatKeysOnePerLine(document.getElementById("importPageKeysTextarea").value).split("\n").filter(Boolean);
-    if (!prod || !lines.length) return;
-    prod.stock.push(...lines);
-    document.getElementById("importPageKeysTextarea").value = "";
-    saveShopState();
-    renderAll();
-  }
-
-  function switchTab(tabName) {
-    ["buy", "keys", "history", "daily_topup", "import", "admin"].forEach(t => {
-      document.getElementById("tabBtn_" + t).classList.toggle("active", t === tabName);
-      document.getElementById("tabPanel_" + t).style.display = (t === tabName) ? "block" : "none";
-    });
-    if (tabName === "daily_topup") renderDailyTopup();
-  }
-
-  renderAll();
-</script>
-</body>
-</html>
