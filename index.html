@@ -1,1140 +1,1877 @@
 <!DOCTYPE html>
-
 <html lang="vi">
-
 <head>
-
-<meta charset="UTF-8" />
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-<title>HTHEANH KEY SHOP — Bán Key Tự Động</title>
-
-<style>
-
-{ box-sizing: border-box; font-family: Arial, sans-serif; }
-body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
-
-.wrap { max-width: 720px; margin: 0 auto; }
-
-.card { background: #1e293b; border-radius: 14px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
-
-h2 { margin: 0 0 12px; font-size: 19px; color: #38bdf8; }
-
-h3 { margin: 0 0 8px; font-size: 15px; color: #e2e8f0; }
-
-input, select, textarea {
-
-width: 100%; padding: 10px 12px; margin: 6px 0 10px;
-
-border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px;
-
-}
-
-button {
-
-width: 100%; padding: 11px; border: none; border-radius: 8px;
-
-background: #0284c7; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 4px;
-
-}
-
-button:hover { background: #0369a1; }
-
-button:disabled { opacity: 0.55; cursor: not-allowed; }
-
-button.green { background: #16a34a; }
-
-button.green:hover { background: #15803d; }
-
-button.purple { background: #9333ea; }
-
-button.purple:hover { background: #7e22ce; }
-
-button.amber { background: #d97706; color: #fff; }
-
-button.amber:hover { background: #b45309; }
-
-button.red { background: #dc2626; }
-
-button.red:hover { background: #b91c1c; }
-
-button.dark { background: #334155; }
-
-button.dark:hover { background: #475569; }
-
-button.pink { background: linear-gradient(90deg, #ec4899, #8b5cf6); }
-
-button.pink:hover { opacity: 0.94; }
-
-.msg { color: #4ade80; font-size: 13px; margin-top: 8px; display: none; }
-
-.err { color: #f87171; font-size: 13px; margin-top: 8px; display: none; }
-
-.item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-
-.key-box {
-
-background: #020617; border: 1px dashed #38bdf8; border-radius: 8px; padding: 10px;
-
-font-family: Consolas, monospace; color: #fde047; font-size: 13.5px; margin-top: 8px;
-
-white-space: pre-line; word-break: break-all;
-
-}
-
-.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-
-.stat-box {
-
-background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; position: relative;
-
-}
-
-.stat-label { font-size: 12.5px; color: #94a3b8; margin-bottom: 6px; }
-
-.stat-val { font-size: 20px; font-weight: bold; }
-
-.c-green { color: #4ade80; }
-
-.c-yellow { color: #facc15; }
-
-.c-pink { color: #fb7185; }
-
-.c-blue { color: #38bdf8; }
-
-.mini-nap-btn {
-
-position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-
-width: auto; margin: 0; padding: 6px 12px; font-size: 12.5px; border-radius: 8px; background: #16a34a;
-
-}
-
-.mini-nap-btn:hover { background: #15803d; }
-
-.profile-top { display: flex; align-items: center; gap: 12px; }
-
-.avatar-circle {
-
-width: 48px; height: 48px; border-radius: 50%; background: #3b82f6;
-
-display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #fff; flex-shrink: 0;
-
-}
-
-.profile-name { font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-.role-badge { font-size: 11.5px; background: #334155; color: #e2e8f0; padding: 2px 8px; border-radius: 999px; font-weight: normal; }
-
-.ctv-badge { font-size: 11px; background: #451a03; color: #fbbf24; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
-
-.admin-badge { font-size: 11px; background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
-
-.profile-sub { font-size: 13px; color: #94a3b8; margin-top: 3px; }
-
-.header-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-
-.header-btns button { margin: 0; padding: 10px 8px; font-size: 13.5px; }
-
-.tabs-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-
-.tab-btn {
-
-width: auto; flex: 1 1 auto; margin: 0; padding: 10px 12px; font-size: 13px;
-
-background: #1e293b; border: 1px solid #334155; color: #cbd5e1; border-radius: 10px;
-
-}
-
-.tab-btn.active { background: #3b82f6; border-color: #60a5fa; color: #fff; } .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
-
-.pkg-tile {
-
-background: #172033; border: 1.5px solid #334155; border-radius: 12px;
-
-padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.15s;
-
-}
-
-.pkg-tile:hover { border-color: #64748b; }
-
-.pkg-tile.selected { background: #1e293b; border-color: #f43f5e; box-shadow: 0 0 0 1px #f43f5e; }
-
-.pkg-tile-name { font-size: 15px; font-weight: bold; color: #f8fafc; }
-
-.pkg-tile-price { font-size: 17px; font-weight: 800; color: #fb7185; margin: 4px 0; }
-
-.pkg-tile-stock { font-size: 12px; color: #94a3b8; }
-
-.qty-row { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; margin-top: 6px; }
-
-.qty-row button { margin: 0; padding: 10px 0; font-size: 18px; }
-
-.qty-row input { margin: 0; text-align: center; font-weight: bold; }
-
-.rank-row {
-
-display: flex; justify-content: space-between; align-items: center;
-
-padding: 10px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; margin-bottom: 8px;
-
-}
-
-.rank-buyer { font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
-.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-
-.toolbar button { width: auto; flex: 1; margin: 0; padding: 8px 10px; font-size: 12.5px; }
-
-.key-row {
-
-display: flex; align-items: center; justify-content: space-between; gap: 8px;
-
-padding: 8px 10px; border-radius: 8px; background: #111827; border: 1px solid #1f2937; margin-bottom: 6px;
-
-}
-
-.key-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-
-.key-check { width: auto; margin: 0; transform: scale(1.15); cursor: pointer; }
-
-.key-code { font-family: Consolas, monospace; font-size: 12.5px; color: #fde047; word-break: break-all; }
-
-.key-age { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-
-.ctv-chip {
-
-display: inline-block; background: #172554; border: 1px solid #3b82f6; color: #93c5fd;
-
-font-size: 12px; padding: 4px 8px; border-radius: 8px; margin: 0 6px 6px 0;
-
-}
-
-.modal-backdrop {
-
-position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-
-display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
-
-}
-
-.modal-card {
-
-width: 100%; max-width: 440px; background: #1e293b; border: 1px solid #475569;
-
-border-radius: 14px; padding: 18px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
-
-}
-
-.contact-box {
-
-background: #0f172a; border: 1px solid #38bdf8; border-radius: 12px;
-
-padding: 14px; margin: 12px 0; line-height: 1.65; font-size: 13.5px;
-
-}
-
-.contact-line { margin-bottom: 6px; color: #e2e8f0; }
-
-.contact-line:last-child { margin-bottom: 0; }
-
-.lag-notice {
-
-background: #172554; border: 1px solid #3b82f6; border-radius: 12px;
-
-padding: 12px 14px; margin-bottom: 14px; font-size: 13px; color: #dbeafe;
-
-}
-
-.lag-notice-actions { display: flex; gap: 8px; margin-top: 10px; }
-
-.lag-notice-actions button { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; }
-
-#globalErrBox {
-
-background: #450a0a; border: 1px solid #ef4444; color: #fecaca;
-
-padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; display: none; font-size: 13px;
-
-}
-
-#shopArea { display: block; }
-
-#authBox { display: none; }
-
-@media (max-width: 520px) {
-
-.header-btns { grid-template-columns: 1fr; }
-
-.stats-grid { grid-template-columns: 1fr; }
-
-}
-
-</style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTHEANH KEY SHOP — Bán Key Tự Động</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .card { background: #1e293b; border-radius: 14px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
+    h2 { margin: 0 0 12px; font-size: 19px; color: #38bdf8; }
+    h3 { margin: 0 0 8px; font-size: 15px; color: #e2e8f0; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; margin: 6px 0 10px;
+      border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px;
+    }
+    button {
+      width: 100%; padding: 11px; border: none; border-radius: 8px;
+      background: #0284c7; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 4px;
+    }
+    button:hover { background: #0369a1; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.green { background: #16a34a; }
+    button.green:hover { background: #15803d; }
+    button.purple { background: #9333ea; }
+    button.purple:hover { background: #7e22ce; }
+    button.amber { background: #d97706; color: #fff; }
+    button.amber:hover { background: #b45309; }
+    button.red { background: #dc2626; }
+    button.red:hover { background: #b91c1c; }
+    button.dark { background: #334155; }
+    button.dark:hover { background: #475569; }
+    button.pink { background: linear-gradient(90deg, #ec4899, #8b5cf6); }
+    button.pink:hover { opacity: 0.94; }
+    .msg { color: #4ade80; font-size: 13px; margin-top: 8px; display: none; }
+    .err { color: #f87171; font-size: 13px; margin-top: 8px; display: none; }
+    .item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .key-box {
+      background: #020617; border: 1px dashed #38bdf8; border-radius: 8px; padding: 10px;
+      font-family: Consolas, monospace; color: #fde047; font-size: 13.5px; margin-top: 8px;
+      white-space: pre-line; word-break: break-all;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat-box {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; position: relative;
+    }
+    .stat-label { font-size: 12.5px; color: #94a3b8; margin-bottom: 6px; }
+    .stat-val { font-size: 20px; font-weight: bold; }
+    .c-green { color: #4ade80; }
+    .c-yellow { color: #facc15; }
+    .c-pink { color: #fb7185; }
+    .c-blue { color: #38bdf8; }
+    .mini-nap-btn {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: auto; margin: 0; padding: 6px 12px; font-size: 12.5px; border-radius: 8px; background: #16a34a;
+    }
+    .mini-nap-btn:hover { background: #15803d; }
+    .profile-top { display: flex; align-items: center; gap: 12px; }
+    .avatar-circle {
+      width: 48px; height: 48px; border-radius: 50%; background: #3b82f6;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #fff; flex-shrink: 0;
+    }
+    .profile-name { font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .role-badge { font-size: 11.5px; background: #334155; color: #e2e8f0; padding: 2px 8px; border-radius: 999px; font-weight: normal; }
+    .ctv-badge { font-size: 11px; background: #451a03; color: #fbbf24; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
+    .admin-badge { font-size: 11px; background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
+    .profile-sub { font-size: 13px; color: #94a3b8; margin-top: 3px; }
+    .header-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .header-btns button { margin: 0; padding: 10px 8px; font-size: 13.5px; }
+    .tabs-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      width: auto; flex: 1 1 auto; margin: 0; padding: 10px 12px; font-size: 13px;
+      background: #1e293b; border: 1px solid #334155; color: #cbd5e1; border-radius: 10px;
+    }
+    .tab-btn.active { background: #3b82f6; border-color: #60a5fa; color: #fff; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
+    .pkg-tile {
+      background: #172033; border: 1.5px solid #334155; border-radius: 12px;
+      padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.15s;
+    }
+    .pkg-tile:hover { border-color: #64748b; }
+    .pkg-tile.selected { background: #1e293b; border-color: #f43f5e; box-shadow: 0 0 0 1px #f43f5e; }
+    .pkg-tile-name { font-size: 15px; font-weight: bold; color: #f8fafc; }
+    .pkg-tile-price { font-size: 17px; font-weight: 800; color: #fb7185; margin: 4px 0; }
+    .pkg-tile-stock { font-size: 12px; color: #94a3b8; }
+    .qty-row { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; margin-top: 6px; }
+    .qty-row button { margin: 0; padding: 10px 0; font-size: 18px; }
+    .qty-row input { margin: 0; text-align: center; font-weight: bold; }
+    .rank-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; margin-bottom: 8px;
+    }
+    .rank-buyer { font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    .toolbar button { width: auto; flex: 1; margin: 0; padding: 8px 10px; font-size: 12.5px; }
+    .key-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 8px; background: #111827; border: 1px solid #1f2937; margin-bottom: 6px;
+    }
+    .key-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .key-check { width: auto; margin: 0; transform: scale(1.15); cursor: pointer; }
+    .key-code { font-family: Consolas, monospace; font-size: 12.5px; color: #fde047; word-break: break-all; }
+    .key-age { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .ctv-chip {
+      display: inline-block; background: #172554; border: 1px solid #3b82f6; color: #93c5fd;
+      font-size: 12px; padding: 4px 8px; border-radius: 8px; margin: 0 6px 6px 0;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px; background: #1e293b; border: 1px solid #475569;
+      border-radius: 14px; padding: 18px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+    .contact-box {
+      background: #0f172a; border: 1px solid #38bdf8; border-radius: 12px;
+      padding: 14px; margin: 12px 0; line-height: 1.65; font-size: 13.5px;
+    }
+    .contact-line { margin-bottom: 6px; color: #e2e8f0; }
+    .contact-line:last-child { margin-bottom: 0; }
+    .lag-notice {
+      background: #172554; border: 1px solid #3b82f6; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 14px; font-size: 13px; color: #dbeafe;
+    }
+    .lag-notice-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .lag-notice-actions button { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; }
+    #globalErrBox {
+      background: #450a0a; border: 1px solid #ef4444; color: #fecaca;
+      padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; display: none; font-size: 13px;
+    }
+    #shopArea { display: block; }
+    #authBox { display: none; }
+    @media (max-width: 520px) {
+      .header-btns { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-
 <body>
-
 <div class="wrap">
+  <div id="lagNoticeBox" class="lag-notice" style="display:none;">
+    <div><b>Lưu ý:</b> Nếu thao tác hơi chậm do mạng hoặc trình duyệt, hãy đợi vài giây rồi bấm lại — tránh bấm liên tục nhiều lần.</div>
+    <div class="lag-notice-actions">
+      <button class="dark" onclick="closeLagNotice()">Đã hiểu</button>
+      <button class="dark" onclick="snoozeLagNotice2h()">Ẩn trong 2 giờ</button>
+    </div>
+  </div>
 
-<div id="lagNoticeBox" class="lag-notice" style="display:none;">
+  <div id="keyModalBackdrop" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="color:#4ade80; font-size:18px; font-weight:800;">🎉 Mua Key Thành Công!</div>
+      <div id="keyModalMeta" style="font-size:12.5px; color:#94a3b8; margin-top:4px;"></div>
+      <div id="keyModalCode" class="key-box" style="font-size:15px; margin:12px 0;"></div>
+      <button class="green" onclick="copyModalKey()">📋 Copy Mã Key</button>
+      <button class="dark" style="margin-top:8px;" onclick="closeKeyModal()">Đóng</button>
+    </div>
+  </div>
 
-<div><b>Lưu ý:</b> Nếu thao tác hơi chậm do mạng hoặc trình duyệt, hãy đợi vài giây rồi bấm lại — tránh bấm liên tục nhiều lần.</div>
+  <div id="napModalBackdrop" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="color:#4ade80; font-size:18px; font-weight:800;">💬 Liên Hệ Nạp Tiền</div>
+      <div style="font-size:12.5px; color:#94a3b8; margin-top:4px;">
+        Vui lòng nhắn trực tiếp qua Zalo hoặc TikTok để được hỗ trợ nạp số dư nhanh nhất:
+      </div>
+      <div class="contact-box">
+        <div class="contact-line">📱 <b>Zalo:</b> <span style="color:#38bdf8; font-weight:800;">0346064370</span></div>
+        <div class="contact-line">🎵 <b>TikTok:</b> <span style="color:#fb7185; font-weight:800;">@toilanguoithatt</span></div>
+        <div id="napMemoBox" class="contact-line" style="color:#fde047; font-size:12.5px; margin-top:8px;">Tài khoản: user</div>
+      </div>
+      <button class="green" onclick="copyNapContact()">📋 Copy Thông Tin Liên Hệ</button>
+      <button class="dark" style="margin-top:8px;" onclick="closeNapModal()">Đóng</button>
+      <div id="napFeedback" class="msg"></div>
+    </div>
+  </div>
 
-<div class="lag-notice-actions">
+  <div id="passModalBackdrop" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="color:#38bdf8; font-size:17px; font-weight:800;">🔒 Đổi Mật Khẩu</div>
+      <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Nhập mật khẩu cũ để xác nhận trước khi đổi mật khẩu mới:</div>
+      <input id="oldPassInput" type="password" placeholder="Nhập mật khẩu cũ..." />
+      <input id="newPassInput" type="password" placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..." />
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button class="green" style="margin:0;" onclick="changeUserPassword()">Xác nhận đổi mật khẩu</button>
+        <button class="dark" style="margin:0;" onclick="closePassModal()">Hủy</button>
+      </div>
+      <div id="passFeedback" class="err"></div>
+    </div>
+  </div>
+  <div id="globalErrBox" class="err"></div>
 
-<button class="dark" onclick="closeLagNotice()">Đã hiểu</button>
+  <div id="authBox" class="card">
+    <h2>⚡ HTHEANH KEY SHOP - Đăng nhập / Đăng ký</h2>
+    <input id="emailInput" type="text" placeholder="Nhập tên tài khoản (đặt tên gì cũng được)..." />
+    <input id="passInput" type="password" placeholder="Nhập mật khẩu (ít nhất 6 ký tự)..." />
+    <div style="display:flex; gap:8px;">
+      <button onclick="loginUser()">Đăng nhập</button>
+      <button class="green" onclick="registerUser()">Đăng ký</button>
+    </div>
+    <div id="authFeedback" class="err"></div>
+  </div>
 
-<button class="dark" onclick="snoozeLagNotice2h()">Ẩn trong 2 giờ</button>
+  <div id="shopArea">
+    <div class="card">
+      <div class="profile-top">
+        <div id="avatarCircle" class="avatar-circle">K</div>
+        <div>
+          <div class="profile-name">
+            <span id="profileDisplayName">Khách</span>
+            <span id="profileRoleBadge" class="role-badge">Chưa đăng nhập</span>
+            <span id="profileCtvBadge" class="ctv-badge" style="display:none;">CTV</span>
+          </div>
+          <div id="profileEmailSub" class="profile-sub">Xem gói key tự do • Đăng nhập để mua hoặc quản lý</div>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="green" onclick="openNapModal()">💳 Nạp Tiền</button>
+        <button class="dark" onclick="openPassModal()">🔒 Đổi Mật Khẩu</button>
+        <button class="dark" onclick="logoutUser()">🚪 Đăng Xuất</button>
+      </div>
+    </div>
 
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">💰 Số dư khả dụng</div>
+        <div id="statBalance" class="stat-val c-green">0đ</div>
+        <button class="mini-nap-btn" onclick="openNapModal()">+ Nạp</button>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">🛍️ Tổng tiền đã mua</div>
+        <div id="statTotalSpent" class="stat-val c-yellow">0đ</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">🔑 Tổng key đã mua</div>
+        <div id="statTotalKeys" class="stat-val c-pink">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">💳 Tổng tiền đã nạp</div>
+        <div id="statTotalDeposited" class="stat-val c-blue">0đ</div>
+      </div>
+    </div>
+
+    <div class="tabs-bar">
+      <button id="tabBtn_buy" class="tab-btn active" onclick="switchTab('buy')">⚡ Mua Key Mới</button>
+      <button id="tabBtn_keys" class="tab-btn" onclick="switchTab('keys')">📋 Danh Sách Key Của Tôi</button>
+      <button id="tabBtn_history" class="tab-btn" onclick="switchTab('history')">🕒 Lịch Sử Biến Động Số Dư</button>
+      <button id="tabBtn_top" class="tab-btn" onclick="switchTab('top')">🏆 Bảng Xếp Hạng Đua Top</button>
+      <button id="tabBtn_import" class="tab-btn" style="display:none;" onclick="switchTab('import')">📥 Nhập Kho Key</button>
+      <button id="tabBtn_admin" class="tab-btn" style="display:none;" onclick="switchTab('admin')">🛡️ Quản lý Admin</button>
+    </div>
+
+    <div id="tabPanel_buy">
+      <div class="card">
+        <h2>⚡ Mua Mã Key Tự Động</h2>
+        <div style="font-size:13px; color:#cbd5e1; margin-bottom:8px;">1. Chọn Gói Key:</div>
+        <div id="pkgGridContainer" class="pkg-grid">Đang tải gói hàng...</div>
+
+        <div style="font-size:13px; color:#cbd5e1; margin-bottom:6px;">2. Số Lượng Key Muốn Mua:</div>
+        <div class="qty-row">
+          <button type="button" class="dark" onclick="stepSelectedPkgQty(-1)">-</button>
+          <input id="selectedPkgQtyInput" type="number" min="1" step="1" value="1" oninput="onSelectedPkgQtyInput()" />
+          <button type="button" class="dark" onclick="stepSelectedPkgQty(1)">+</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:13.5px;">
+          <span style="color:#94a3b8;">Thanh toán: <b id="selectedPkgSummary" style="color:#f8fafc;">Chưa chọn gói</b></span>
+          <b id="selectedPkgTotal" style="color:#fb7185; font-size:16px;">0đ</b>
+        </div>
+
+        <button id="buySelectedPkgBtn" class="pink" style="margin-top:10px;" onclick="buySelectedProduct()">⚡ Mua Key Ngay</button>
+        <div id="buyPkgFeedback" class="err"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 id="bulkCardTitle" style="margin:0;">📦 Mua Tùy Chọn (500đ/key)</h2>
+          <span id="bulkStockBadge" style="font-size:12px; background:#1e293b; padding:4px 8px; border-radius:8px; color:#38bdf8;">Kho sỉ: 0 key</span>
+        </div>
+        <div style="font-size:12.5px; color:#94a3b8; margin-top:6px;">
+          Mua từ <span id="bulkMinQtyLabel">20</span> key trở lên • Thành tiền: <b id="bulkCalcText" style="color:#38bdf8;">0đ</b>
+        </div>
+        <input id="bulkQtyInput" type="number" min="20" step="1" placeholder="Nhập số lượng key (tối thiểu 20 key)" oninput="updateBulkCalc()" />
+        <button id="buyBulkBtn" class="green" onclick="buyBulkKeys()">Mua tùy chọn</button>
+        <div id="bulkFeedback" class="err"></div>
+      </div>
+      <div class="card" style="border-color:#f59e0b;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <h2 id="ctvCardTitle" style="margin:0; color:#fbbf24;">⭐ Mua Key CTV (330đ/key)</h2>
+          <span id="ctvStockBadge" style="font-size:12px; background:#451a03; border:1px solid #f59e0b; padding:4px 8px; border-radius:8px; color:#fbbf24;">Kho CTV: 0 key</span>
+        </div>
+        <div style="font-size:12.5px; color:#94a3b8; margin-top:6px;">
+          Chỉ tài khoản CTV mới mua được • Thành tiền: <b id="ctvCalcText" style="color:#fbbf24;">0đ</b>
+        </div>
+        <input id="ctvQtyInput" type="number" min="1" step="1" placeholder="Nhập số lượng key CTV muốn mua..." oninput="updateCtvCalc()" />
+        <button id="buyCtvBtn" class="amber" onclick="buyCtvKeys()">Mua Key CTV (330đ/key)</button>
+        <div id="ctvBuyFeedback" class="err"></div>
+      </div>
+    </div>
+
+    <div id="tabPanel_keys" style="display:none;">
+      <div class="card">
+        <h2>📋 Danh Sách Key Của Tôi</h2>
+        <div id="ordersList">Vui lòng đăng nhập để xem key đã mua.</div>
+      </div>
+    </div>
+
+    <div id="tabPanel_history" style="display:none;">
+      <div class="card">
+        <h2>🕒 Lịch Sử Biến Động Số Dư</h2>
+        <div id="balanceHistoryList">Vui lòng đăng nhập để xem lịch sử biến động số dư.</div>
+      </div>
+    </div>
+
+    <div id="tabPanel_top" style="display:none;">
+      <div class="card">
+        <h2>🏆 Bảng Xếp Hạng Đua Top Tuần</h2>
+        <div id="leaderboardList">Bấm vào tab để cập nhật bảng xếp hạng...</div>
+      </div>
+    </div>
+
+    <div id="tabPanel_import" style="display:none;">
+      <div class="card">
+        <h2>📥 Nhập Kho Key Nhanh</h2>
+        <p style="font-size:12.5px; color:#94a3b8; margin-top:0;">Tự động lọc key trùng • Key chưa bán tự xóa sau 30 ngày.</p>
+
+        <h3 style="margin-top:12px;">1. Nhập theo gói Key</h3>
+        <select id="importPageProdSelect"></select>
+        <textarea id="importPageKeysTextarea" rows="4" placeholder="KEY-111&#10;KEY-222"></textarea>
+        <button id="importPagePkgBtn" onclick="importKeysFromDedicatedTab()">Nhập Key vào gói</button>
+        <div id="importPagePkgFeedback" class="err"></div>
+
+        <div class="item" style="margin-top:14px; border-color:#22c55e;">
+          <h3 style="color:#4ade80;">2. Nhập kho Tùy chọn (<span id="importBulkPriceLabel">500</span>đ/key) — Còn: <span id="importTabBulkStockText">0 key</span></h3>
+          <textarea id="importPageBulkTextarea" rows="3" placeholder="KEY-SI-001&#10;KEY-SI-002"></textarea>
+          <button id="importPageBulkBtn" class="green" onclick="importBulkFromDedicatedTab()">Nhập kho Tùy chọn</button>
+          <div id="importPageBulkFeedback" class="err"></div>
+        </div>
+
+        <div class="item" style="margin-top:14px; border-color:#f59e0b;">
+          <h3 style="color:#fbbf24;">3. Nhập kho CTV (<span id="importCtvPriceLabel">330</span>đ/key) — Còn: <span id="importTabCtvStockText">0 key</span></h3>
+          <textarea id="importPageCtvTextarea" rows="3" placeholder="KEY-CTV-001&#10;KEY-CTV-002"></textarea>
+          <button id="importPageCtvBtn" class="amber" onclick="importCtvFromDedicatedTab()">Nhập kho CTV</button>
+          <div id="importPageCtvFeedback" class="err"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tabPanel_admin" style="display:none;">
+      <div class="card">
+        <h2>🛡️ Quản lý Admin</h2>
+        <p style="font-size:12.5px; color:#94a3b8; margin-top:0;">Nhập key đã tách riêng sang tab <b>📥 Nhập Kho Key</b>.</p>
+
+        <div class="item" style="border-color:#10b981;">
+          <h3 style="color:#34d399;">💲 Chỉnh sửa giá Mua Tùy Chọn & Mua CTV</h3>
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Đơn giá Mua Tùy Chọn (VNĐ/key):</div>
+          <input id="adminEditBulkPriceInput" type="number" min="1" step="1" placeholder="VD: 500" />
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Số lượng tối thiểu Mua Tùy Chọn (key):</div>
+          <input id="adminEditBulkMinQtyInput" type="number" min="1" step="1" placeholder="VD: 20" />
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Đơn giá Mua Key CTV (VNĐ/key):</div>
+          <input id="adminEditCtvPriceInput" type="number" min="1" step="1" placeholder="VD: 330" />
+          <button id="adminSavePricingBtn" class="green" onclick="adminSaveSpecialPricing()">💾 Lưu Bảng Giá Mới</button>
+          <div id="adminPricingFeedback" class="err"></div>
+        </div>
+
+        <div id="adminRoleSection" class="item" style="border-color:#a855f7;">
+          <h3 style="color:#c084fc;">Phân quyền Admin</h3>
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Nhập tên tài khoản, Email hoặc UID để cấp hoặc xóa quyền Admin:</div>
+          <input id="adminRoleTargetInput" type="text" placeholder="VD: tenban hoặc ban@htheanh.shop" />
+          <div style="display:flex; gap:8px;">
+            <button class="purple" style="margin:0;" onclick="adminSetAdminRole(true)">+ Cấp quyền Admin</button>
+            <button class="red" style="margin:0;" onclick="adminSetAdminRole(false)">Xóa quyền Admin</button>
+          </div>
+          <div style="font-size:12px; color:#94a3b8; margin-top:10px;">Danh sách Admin hiện tại:</div>
+          <div id="adminListBox" style="margin-top:4px; font-size:12.5px; color:#cbd5e1;">Đang tải...</div>
+          <div id="adminRoleFeedback" class="err"></div>
+        </div>
+
+        <div class="item" style="border-color:#f59e0b;">
+          <h3 style="color:#fbbf24;">Quản lý Cộng Tác Viên (CTV)</h3>
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Nhập tên tài khoản, Email hoặc UID để thêm hoặc gỡ CTV:</div>
+          <input id="ctvTargetInput" type="text" placeholder="VD: tenctv hoặc ctv@htheanh.shop" />
+          <div style="display:flex; gap:8px;">
+            <button class="amber" style="margin:0;" onclick="adminSetCtvRole(true)">+ Thêm làm CTV</button>
+            <button class="dark" style="margin:0;" onclick="adminSetCtvRole(false)">Gỡ quyền CTV</button>
+          </div>
+          <div style="font-size:12px; color:#94a3b8; margin-top:10px;">Danh sách CTV hiện tại:</div>
+          <div id="ctvListBox" style="margin-top:4px; font-size:12.5px; color:#cbd5e1;">Đang tải...</div>
+          <div id="adminCtvFeedback" class="err"></div>
+        </div>
+
+        <div class="item" style="border-color:#38bdf8;">
+          <h3 style="color:#38bdf8;">Quản lý số dư & người dùng</h3>
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Nhập tên tài khoản, Email hoặc UID người cần xử lý:</div>
+          <input id="targetUserInput" type="text" placeholder="VD: tenkhach hoặc khach@htheanh.shop" />
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Nhập số tiền cộng (VNĐ):</div>
+          <input id="addAmountInput" type="number" step="1" placeholder="VD: 50000" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="adminAddBalBtn" class="green" style="margin:0; flex:1;" onclick="adminAddBalance()">Cộng số dư</button>
+            <button class="dark" style="margin:0; flex:1;" onclick="adminResetBalance()">Xóa số dư (0đ)</button>
+            <button class="red" style="margin:0; flex:1;" onclick="adminDeleteUser()">Xóa người dùng</button>
+          </div>
+          <div id="adminBalFeedback" class="err"></div>
+        </div>
+
+        <h3 style="margin-top:16px;">1. Tạo hoặc xóa gói Key</h3>
+        <input id="prodName" placeholder="Tên gói (VD: 1 Ngày)" />
+        <input id="prodPrice" type="number" placeholder="Giá bán VNĐ (VD: 7000)" />
+        <button class="green" onclick="addProduct()">+ Thêm gói hàng</button>
+        <div id="adminProdFeedback" class="err"></div>
+        <h3 style="margin-top:16px;">2. Lọc & xóa key chưa bán trong gói</h3>
+        <div style="display:flex; gap:8px;">
+          <select id="keyProdSelect" onchange="loadAdminKeys()"></select>
+          <button class="red" style="width:auto; white-space:nowrap;" onclick="deleteCurrentSelectedProduct()">Xóa gói</button>
+        </div>
+        <div id="adminImportFeedback" class="err"></div>
+        <input id="pkgSearchInput" type="text" placeholder="Tìm nhanh mã key..." oninput="filterAdminKeys('pkg')" />
+        <div class="toolbar">
+          <button class="dark" onclick="toggleSelectAll('pkg', true)">Chọn hết</button>
+          <button class="dark" onclick="toggleSelectAll('pkg', false)">Bỏ chọn</button>
+          <button class="red" onclick="deleteSelectedKeys('pkg')">Xóa đã chọn</button>
+        </div>
+        <div id="adminPkgKeysFeedback" class="err"></div>
+        <div id="adminKeysList"></div>
+
+        <div class="item" style="margin-top:16px; border-color:#22c55e;">
+          <h3 style="color:#4ade80;">3. Tồn kho Mua tùy chọn — Còn: <span id="adminBulkStockText">0 key</span></h3>
+          <input id="bulkSearchInput" type="text" placeholder="Tìm key trong kho Tùy chọn..." oninput="filterAdminKeys('bulk')" />
+          <div class="toolbar">
+            <button class="dark" onclick="toggleSelectAll('bulk', true)">Chọn hết</button>
+            <button class="dark" onclick="toggleSelectAll('bulk', false)">Bỏ chọn</button>
+            <button class="red" onclick="deleteSelectedKeys('bulk')">Xóa đã chọn</button>
+          </div>
+          <div id="adminBulkFeedback" class="err"></div>
+          <div id="adminBulkKeysList"></div>
+        </div>
+
+        <div class="item" style="margin-top:16px; border-color:#f59e0b;">
+          <h3 style="color:#fbbf24;">4. Tồn kho Key CTV — Còn: <span id="adminCtvStockText">0 key</span></h3>
+          <input id="ctvSearchInput" type="text" placeholder="Tìm key trong kho CTV..." oninput="filterAdminKeys('ctv')" />
+          <div class="toolbar">
+            <button class="dark" onclick="toggleSelectAll('ctv', true)">Chọn hết</button>
+            <button class="dark" onclick="toggleSelectAll('ctv', false)">Bỏ chọn</button>
+            <button class="red" onclick="deleteSelectedKeys('ctv')">Xóa đã chọn</button>
+          </div>
+          <div id="adminCtvStockFeedback" class="err"></div>
+          <div id="adminCtvKeysList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-
-</div> <div id="keyModalBackdrop" class="modal-backdrop">
-
-<div class="modal-card">
-
-<div style="color:#4ade80; font-size:18px; font-weight:800;">🎉 Mua Key Thành Công!</div>
-
-<div id="keyModalMeta" style="font-size:12.5px; color:#94a3b8; margin-top:4px;"></div>
-
-<div id="keyModalCode" class="key-box" style="font-size:15px; margin:12px 0;"></div>
-
-<button class="green" onclick="copyModalKey()">📋 Copy Mã Key</button>
-
-<button class="dark" style="margin-top:8px;" onclick="closeKeyModal()">Đóng</button>
-
-</div>
-
-</div>
-
-
-
-<div id="napModalBackdrop" class="modal-backdrop">
-
-<div class="modal-card">
-
-<div style="color:#4ade80; font-size:18px; font-weight:800;">💬 Liên Hệ Nạp Tiền</div>
-
-<div style="font-size:12.5px; color:#94a3b8; margin-top:4px;">
-
-Vui lòng nhắn trực tiếp qua Zalo hoặc TikTok để được hỗ trợ nạp số dư nhanh nhất:
-
-</div>
-
-<div class="contact-box">
-
-<div class="contact-line">📱 <b>Zalo:</b> <span style="color:#38bdf8; font-weight:800;">0346064370</span></div>
-
-<div class="contact-line">🎵 <b>TikTok:</b> <span style="color:#fb7185; font-weight:800;">@toilanguoithatt</span></div>
-
-<div id="napMemoBox" class="contact-line" style="color:#fde047; font-size:12.5px; margin-top:8px;">Tài khoản: user</div>
-
-</div>
-
-<button class="green" onclick="copyNapContact()">📋 Copy Thông Tin Liên Hệ</button>
-
-<button class="dark" style="margin-top:8px;" onclick="closeNapModal()">Đóng</button>
-
-<div id="napFeedback" class="msg"></div>
-
-</div>
-
-</div>
-
-
-
-<div id="passModalBackdrop" class="modal-backdrop">
-
-<div class="modal-card">
-
-<div style="color:#38bdf8; font-size:17px; font-weight:800;">🔒 Đổi Mật Khẩu</div>
-
-<div style="font-size:12px; color:#94a3b8; margin-top:4px;">Nhập mật khẩu cũ để xác nhận trước khi đổi mật khẩu mới:</div>
-
-<input id="oldPassInput" type="password" placeholder="Nhập mật khẩu cũ..." />
-
-<input id="newPassInput" type="password" placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..." />
-
-<div style="display:flex; gap:8px; margin-top:6px;">
-
-<button class="green" style="margin:0;" onclick="changeUserPassword()">Xác nhận đổi mật khẩu</button>
-
-<button class="dark" style="margin:0;" onclick="closePassModal()">Hủy</button>
-
-</div>
-
-<div id="passFeedback" class="err"></div>
-
-</div>
-
-</div>
-
-<div id="globalErrBox" class="err"></div>
-
-
-
-<div id="authBox" class="card">
-
-<h2>⚡ HTHEANH KEY SHOP - Đăng nhập / Đăng ký</h2>
-
-<input id="emailInput" type="text" placeholder="Nhập tên tài khoản (đặt tên gì cũng được)..." />
-
-<input id="passInput" type="password" placeholder="Nhập mật khẩu (ít nhất 6 ký tự)..." />
-
-<div style="display:flex; gap:8px;">
-
-<button onclick="loginUser()">Đăng nhập</button>
-
-<button class="green" onclick="registerUser()">Đăng ký</button>
-
-</div>
-
-<div id="authFeedback" class="err"></div>
-
-</div>
-
-
-
-<div id="shopArea">
-
-<div class="card">
-
-<div class="profile-top">
-
-<div id="avatarCircle" class="avatar-circle">K</div>
-
-<div>
-
-<div class="profile-name">
-
-<span id="profileDisplayName">Khách</span>
-
-<span id="profileRoleBadge" class="role-badge">Chưa đăng nhập</span>
-
-<span id="profileCtvBadge" class="ctv-badge" style="display:none;">CTV</span>
-
-</div>
-
-<div id="profileEmailSub" class="profile-sub">Xem gói key tự do • Đăng nhập để mua hoặc quản lý</div>
-
-</div>
-
-</div>
-
-<div class="header-btns">
-
-<button class="green" onclick="openNapModal()">💳 Nạp Tiền</button>
-
-<button class="dark" onclick="openPassModal()">🔒 Đổi Mật Khẩu</button>
-
-<button class="dark" onclick="logoutUser()">🚪 Đăng Xuất</button>
-
-</div>
-
-</div>
-
-
-
-<div class="stats-grid">
-
-<div class="stat-box">
-
-<div class="stat-label">💰 Số dư khả dụng</div>
-
-<div id="statBalance" class="stat-val c-green">0đ</div>
-
-<button class="mini-nap-btn" onclick="openNapModal()">+ Nạp</button>
-
-</div>
-
-<div class="stat-box">
-
-<div class="stat-label">🛍️ Tổng tiền đã mua</div>
-
-<div id="statTotalSpent" class="stat-val c-yellow">0đ</div>
-
-</div>
-
-<div class="stat-box">
-
-<div class="stat-label">🔑 Tổng key đã mua</div>
-
-<div id="statTotalKeys" class="stat-val c-pink">0</div>
-
-</div>
-
-<div class="stat-box">
-
-<div class="stat-label">💳 Tổng tiền đã nạp</div>
-
-<div id="statTotalDeposited" class="stat-val c-blue">0đ</div>
-
-</div>
-
-</div> <div class="tabs-bar">
-
-<button id="tabBtn_buy" class="tab-btn active" onclick="switchTab('buy')">⚡ Mua Key Mới</button>
-
-<button id="tabBtn_keys" class="tab-btn" onclick="switchTab('keys')">📋 Danh Sách Key Của Tôi</button>
-
-<button id="tabBtn_history" class="tab-btn" onclick="switchTab('history')">🕒 Lịch Sử Biến Động Số Dư</button>
-
-<button id="tabBtn_top" class="tab-btn" onclick="switchTab('top')">🏆 Bảng Xếp Hạng Đua Top</button>
-
-<button id="tabBtn_import" class="tab-btn" style="display:none;" onclick="switchTab('import')">📥 Nhập Kho Key</button>
-
-<button id="tabBtn_admin" class="tab-btn" style="display:none;" onclick="switchTab('admin')">🛡️ Quản lý Admin</button>
-
-</div>
-
-
-
-<div id="tabPanel_buy">
-
-<div class="card">
-
-<h2>⚡ Mua Mã Key Tự Động</h2>
-
-<div style="font-size:13px; color:#cbd5e1; margin-bottom:8px;">1. Chọn Gói Key:</div>
-
-<div id="pkgGridContainer" class="pkg-grid">Đang tải gói hàng...</div>
-
-
-
-<div style="font-size:13px; color:#cbd5e1; margin-bottom:6px;">2. Số Lượng Key Muốn Mua:</div>
-
-<div class="qty-row">
-
-<button type="button" class="dark" onclick="stepSelectedPkgQty(-1)">-</button>
-
-<input id="selectedPkgQtyInput" type="number" min="1" step="1" value="1" oninput="onSelectedPkgQtyInput()" />
-
-<button type="button" class="dark" onclick="stepSelectedPkgQty(1)">+</button>
-
-</div>
-
-
-
-<div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:13.5px;">
-
-<span style="color:#94a3b8;">Thanh toán: <b id="selectedPkgSummary" style="color:#f8fafc;">Chưa chọn gói</b></span>
-
-<b id="selectedPkgTotal" style="color:#fb7185; font-size:16px;">0đ</b>
-
-</div>
-
-
-
-<button id="buySelectedPkgBtn" class="pink" style="margin-top:10px;" onclick="buySelectedProduct()">⚡ Mua Key Ngay</button>
-
-<div id="buyPkgFeedback" class="err"></div>
-
-</div>
-
-<div class="card">
-
-<div style="display:flex; justify-content:space-between; align-items:center;">
-
-<h2 id="bulkCardTitle" style="margin:0;">📦 Mua Tùy Chọn (500đ/key)</h2>
-
-<span id="bulkStockBadge" style="font-size:12px; background:#1e293b; padding:4px 8px; border-radius:8px; color:#38bdf8;">Kho sỉ: 0 key</span>
-
-</div>
-
-<div style="font-size:12.5px; color:#94a3b8; margin-top:6px;">
-
-Mua từ <span id="bulkMinQtyLabel">20</span> key trở lên • Thành tiền: <b id="bulkCalcText" style="color:#38bdf8;">0đ</b>
-
-</div>
-
-<input id="bulkQtyInput" type="number" min="20" step="1" placeholder="Nhập số lượng key (tối thiểu 20 key)" oninput="updateBulkCalc()" />
-
-<button id="buyBulkBtn" class="green" onclick="buyBulkKeys()">Mua tùy chọn</button>
-
-<div id="bulkFeedback" class="err"></div>
-
-</div>
-
-<div class="card" style="border-color:#f59e0b;">
-
-<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-
-<h2 id="ctvCardTitle" style="margin:0; color:#fbbf24;">⭐ Mua Key CTV (330đ/key)</h2>
-
-<span id="ctvStockBadge" style="font-size:12px; background:#451a03; border:1px solid #f59e0b; padding:4px 8px; border-radius:8px; color:#fbbf24;">Kho CTV: 0 key</span>
-
-</div>
-
-<div style="font-size:12.5px; color:#94a3b8; margin-top:6px;">
-
-Chỉ tài khoản CTV mới mua được • Thành tiền: <b id="ctvCalcText" style="color:#fbbf24;">0đ</b>
-
-</div>
-
-<input id="ctvQtyInput" type="number" min="1" step="1" placeholder="Nhập số lượng key CTV muốn mua..." oninput="updateCtvCalc()" />
-
-<button id="buyCtvBtn" class="amber" onclick="buyCtvKeys()">Mua Key CTV (330đ/key)</button>
-
-<div id="ctvBuyFeedback" class="err"></div>
-
-</div>
-
-</div>
-
-
-
-<div id="tabPanel_keys" style="display:none;">
-
-<div class="card">
-
-<h2>📋 Danh Sách Key Của Tôi</h2>
-
-<div id="ordersList">Vui lòng đăng nhập để xem key đã mua.</div>
-
-</div>
-
-</div>
-
-
-
-<div id="tabPanel_history" style="display:none;">
-
-<div class="card">
-
-<h2>🕒 Lịch Sử Biến Động Số Dư</h2>
-
-<div id="balanceHistoryList">Vui lòng đăng nhập để xem lịch sử biến động số dư.</div>
-
-</div>
-
-</div>
-
-
-
-<div id="tabPanel_top" style="display:none;">
-
-<div class="card">
-
-<h2>🏆 Bảng Xếp Hạng Đua Top Tuần</h2>
-
-<div id="leaderboardList">Bấm vào tab để cập nhật bảng xếp hạng...</div>
-
-</div>
-
-</div>
-
-
-
-<div id="tabPanel_import" style="display:none;">
-
-<div class="card">
-
-<h2>📥 Nhập Kho Key Nhanh</h2>
-
-<p style="font-size:12.5px; color:#94a3b8; margin-top:0;">Tự động lọc key trùng • Key chưa bán tự xóa sau 30 ngày.</p>
-
-
-
-<h3 style="margin-top:12px;">1. Nhập theo gói Key</h3>
-
-<select id="importPageProdSelect"></select>
-
-<textarea id="importPageKeysTextarea" rows="4" placeholder="KEY-111&#10;KEY-222"></textarea>
-
-<button id="importPagePkgBtn" onclick="importKeysFromDedicatedTab()">Nhập Key vào gói</button>
-
-<div id="importPagePkgFeedback" class="err"></div> <div class="item" style="margin-top:14px; border-color:#22c55e;">
-
-<h3 style="color:#4ade80;">2. Nhập kho Tùy chọn (<span id="importBulkPriceLabel">500</span>đ/key) — Còn: <span id="importTabBulkStockText">0 key</span></h3>
-
-<textarea id="importPageBulkTextarea" rows="3" placeholder="KEY-SI-001&#10;KEY-SI-002"></textarea>
-
-<button id="importPageBulkBtn" class="green" onclick="importBulkFromDedicatedTab()">Nhập kho Tùy chọn</button>
-
-<div id="importPageBulkFeedback" class="err"></div>
-
-</div>
-
-
-
-<div class="item" style="margin-top:14px; border-color:#f59e0b;">
-
-<h3 style="color:#fbbf24;">3. Nhập kho CTV (<span id="importCtvPriceLabel">330</span>đ/key) — Còn: <span id="importTabCtvStockText">0 key</span></h3>
-
-<textarea id="importPageCtvTextarea" rows="3" placeholder="KEY-CTV-001&#10;KEY-CTV-002"></textarea>
-
-<button id="importPageCtvBtn" class="amber" onclick="importCtvFromDedicatedTab()">Nhập kho CTV</button>
-
-<div id="importPageCtvFeedback" class="err"></div>
-
-</div>
-
-</div>
-
-</div>
-
-
-
-<div id="tabPanel_admin" style="display:none;">
-
-<div class="card">
-
-<h2>🛡️ Quản lý Admin</h2>
-
-<p style="font-size:12.5px; color:#94a3b8; margin-top:0;">Nhập key đã tách riêng sang tab <b>📥 Nhập Kho Key</b>.</p>
-
-
-
-<div class="item" style="border-color:#10b981;">
-
-<h3 style="color:#34d399;">💲 Chỉnh sửa giá Mua Tùy Chọn & Mua CTV</h3>
-
-<div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Đơn giá Mua Tùy Chọn (VNĐ/key):</div>
-
-<input id="adminEditBulkPriceInput" type="number" min="1" step="1" placeholder="VD: 500" />
-
-<div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Số lượng tối thiểu Mua Tùy Chọn (key):</div>
-
-<input id="adminEditBulkMinQtyInput" type="number" min="1" step="1" placeholder="VD: 20" />
-
-<div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Đơn giá Mua Key CTV (VNĐ/key):</div>
-
-<input id="adminEditCtvPriceInput" type="number" min="1" step="1" placeholder="VD: 330" />
-
-<button id="adminSavePricingBtn" class="green" onclick="adminSaveSpecialPricing()">💾 Lưu Bảng Giá Mới</button>
-
-<div id="adminPricingFeedback" class="err"></div>
-
-</div>
-
-
-
-<div id="adminRoleSection" class="item" style="border-color:#a855f7;">
-
-<h3 style="color:#c084fc;">Phân quyền Admin</h3>
-
-<div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Nhập tên tài khoản, Email hoặc UID để cấp hoặc xóa quyền Admin:</div>
-
-<input id="adminRoleTargetInput" type="text" placeholder="VD: tenban hoặc ban@htheanh.shop" />
-
-<div style="display:flex; gap:8px;">
-
-<button class="purple" style="margin:0;" onclick="adminSetAdminRole(true)">+ Cấp quyền Admin</button>
-
-<button class="red" style="margin:0;" onclick="adminSetAdminRole(false)">Xóa quyền Admin</button>
-
-</div>
-
-<div style="font-size:12px; color:#94a3b8; margin-top:10px;">Danh sách Admin hiện tại:</div>
-
-<div id="adminListBox" style="margin-top:4px; font-size:12.5px; color:#cbd5e1;">Đang tải...</div>
-
-<div id="adminRoleFeedback" class="err"></div>
-
-</div>
-
-
-
-<div class="item" style="border-color:#f59e0b;">
-
-<h3 style="color:#fbbf24;">Quản lý Cộng Tác Viên (CTV)</h3>
-
-<div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Nhập tên tài khoản, Email hoặc UID để thêm hoặc gỡ CTV:</div>
-
-<input id="ctvTargetInput" type="text" placeholder="VD: tenctv hoặc ctv@htheanh.shop" />
-
-<div style="display:flex; gap:8px;">
-
-<button class="amber" style="margin:0;" onclick="adminSetCtvRole(true)">+ Thêm làm CTV</button>
-
-<button class="dark" style="margin:0;" onclick="adminSetCtvRole(false)">Gỡ quyền CTV</button>
-
-</div>
-
-<div style="font-size:12px; color:#94a3b8; margin-top:10px;">Danh sách CTV hiện tại:</div>
-
-<div id="ctvListBox" style="margin-top:4px; font-size:12.5px; color:#cbd5e1;">Đang tải...</div>
-
-<div id="adminCtvFeedback" class="err"></div>
-
-</div>
-
-
-
-<div class="item" style="border-color:#38bdf8;">
-
-<h3 style="color:#38bdf8;">Quản lý số dư & người dùng</h3>
-
-<div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Nhập tên tài khoản, Email hoặc UID người cần xử lý:</div>
-
-<input id="targetUserInput" type="text" placeholder="VD: tenkhach hoặc khach@htheanh.shop" />
-
-<div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Nhập số tiền cộng (VNĐ):</div>
-
-<input id="addAmountInput" type="number" step="1" placeholder="VD: 50000" />
-
-<div style="display:flex; gap:8px; flex-wrap:wrap;">
-
-<button id="adminAddBalBtn" class="green" style="margin:0; flex:1;" onclick="adminAddBalance()">Cộng số dư</button>
-
-<button class="dark" style="margin:0; flex:1;" onclick="adminResetBalance()">Xóa số dư (0đ)</button>
-
-<button class="red" style="margin:0; flex:1;" onclick="adminDeleteUser()">Xóa người dùng</button>
-
-</div>
-
-<div id="adminBalFeedback" class="err"></div>
-
-</div> <h3 style="margin-top:16px;">1. Tạo hoặc xóa gói Key</h3>
-
-<input id="prodName" placeholder="Tên gói (VD: 1 Ngày)" />
-
-<input id="prodPrice" type="number" placeholder="Giá bán VNĐ (VD: 7000)" />
-
-<button class="green" onclick="addProduct()">+ Thêm gói hàng</button>
-
-<div id="adminProdFeedback" class="err"></div>
-
-<h3 style="margin-top:16px;">2. Lọc & xóa key chưa bán trong gói</h3>
-
-<div style="display:flex; gap:8px;">
-
-<select id="keyProdSelect" onchange="loadAdminKeys()"></select>
-
-<button class="red" style="width:auto; white-space:nowrap;" onclick="deleteCurrentSelectedProduct()">Xóa gói</button>
-
-</div>
-
-<div id="adminImportFeedback" class="err"></div>
-
-<input id="pkgSearchInput" type="text" placeholder="Tìm nhanh mã key..." oninput="filterAdminKeys('pkg')" />
-
-<div class="toolbar">
-
-<button class="dark" onclick="toggleSelectAll('pkg', true)">Chọn hết</button>
-
-<button class="dark" onclick="toggleSelectAll('pkg', false)">Bỏ chọn</button>
-
-<button class="red" onclick="deleteSelectedKeys('pkg')">Xóa đã chọn</button>
-
-</div>
-
-<div id="adminPkgKeysFeedback" class="err"></div>
-
-<div id="adminKeysList"></div>
-
-
-
-<div class="item" style="margin-top:16px; border-color:#22c55e;">
-
-<h3 style="color:#4ade80;">3. Tồn kho Mua tùy chọn — Còn: <span id="adminBulkStockText">0 key</span></h3>
-
-<input id="bulkSearchInput" type="text" placeholder="Tìm key trong kho Tùy chọn..." oninput="filterAdminKeys('bulk')" />
-
-<div class="toolbar">
-
-<button class="dark" onclick="toggleSelectAll('bulk', true)">Chọn hết</button>
-
-<button class="dark" onclick="toggleSelectAll('bulk', false)">Bỏ chọn</button>
-
-<button class="red" onclick="deleteSelectedKeys('bulk')">Xóa đã chọn</button>
-
-</div>
-
-<div id="adminBulkFeedback" class="err"></div>
-
-<div id="adminBulkKeysList"></div>
-
-</div>
-
-
-
-<div class="item" style="margin-top:16px; border-color:#f59e0b;">
-
-<h3 style="color:#fbbf24;">4. Tồn kho Key CTV — Còn: <span id="adminCtvStockText">0 key</span></h3>
-
-<input id="ctvSearchInput" type="text" placeholder="Tìm key trong kho CTV..." oninput="filterAdminKeys('ctv')" />
-
-<div class="toolbar">
-
-<button class="dark" onclick="toggleSelectAll('ctv', true)">Chọn hết</button>
-
-<button class="dark" onclick="toggleSelectAll('ctv', false)">Bỏ chọn</button>
-
-<button class="red" onclick="deleteSelectedKeys('ctv')">Xóa đã chọn</button>
-
-</div>
-
-<div id="adminCtvStockFeedback" class="err"></div>
-
-<div id="adminCtvKeysList"></div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-
 
 <script>
-
-const LAG_SNOOZE_KEY = "htheanh_lag_notice_until_2h";
-
-const PRICING_STORAGE_KEY = "htheanh_shop_pricing_v1";
-
-const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
-
-let latestModalKeyText = "";
-
-window.__productsCache = [];
-
-window.__stockMap = {};
-
-window.__selectedProductId = "";
-
-window.__isPurchasing = false;
-
-window.__bulkUnitPrice = 500;
-
-window.__bulkMinQty = 20;
-
-window.__ctvUnitPrice = 330;
-
-
-
-function formatKeysOnePerLine(rawText) {
-
-const cleaned = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
-
-if (!cleaned) return "";
-
-return cleaned.split(/\s*\|\s*|\s*,\s*|\n+/).map(function (s) { return s.trim(); }).filter(Boolean).join("\n");
-
-}
-
-
-
-window.addEventListener("error", function (ev) {
-
-const errEl = document.getElementById("globalErrBox");
-
-if (errEl && ev && ev.message) {
-
-errEl.textContent = "Lỗi trang: " + ev.message;
-
-errEl.style.display = "block";
-
-}
-
-});
-
-
-
-function initLagNotice() {
-
-const box = document.getElementById("lagNoticeBox");
-
-if (!box) return;
-
-const snoozeUntil = Number(localStorage.getItem(LAG_SNOOZE_KEY) || "0");
-
-box.style.display = Date.now() < snoozeUntil ? "none" : "block";
-
-}
-
-function closeLagNotice() { document.getElementById("lagNoticeBox").style.display = "none"; }
-
-function snoozeLagNotice2h() { localStorage.setItem(LAG_SNOOZE_KEY, String(Date.now() + TWO_HOURS_MS)); closeLagNotice(); }
-
-
-
-function getNapAccountLabel() {
-
-const rawName = String(window.__activeDepositUser || document.getElementById("profileDisplayName")?.textContent || "user").trim();
-
-return rawName || "user";
-
-}
-
-
-
-function refreshNapModalInfo() {
-
-const memoEl = document.getElementById("napMemoBox");
-
-if (memoEl) memoEl.textContent = "Tài khoản: " + getNapAccountLabel();
-
-}
-
-
-
-async function copyNapContact() {
-
-const textToCopy = "Zalo: 0346064370 | TikTok: @toilanguoithatt | Tài khoản: " + getNapAccountLabel();
-
-const fb = document.getElementById("napFeedback");
-
-try {
-
-if (navigator.clipboard && navigator.clipboard.writeText) {
-
-await navigator.clipboard.writeText(textToCopy);
-
-} else {
-
-const ta = document.createElement("textarea");
-
-ta.value = textToCopy;
-
-ta.style.position = "fixed";
-
-ta.style.opacity = "0";
-
-document.body.appendChild(ta);
-
-ta.focus();
-
-ta.select();
-
-document.execCommand("copy");
-
-document.body.removeChild(ta);
-
-}
-
-if (fb) {
-
-fb.className = "msg";
-
-fb.textContent = "Đã copy thông tin liên hệ nạp tiền!";
-
-fb.style.display = "block";
-
-}
-
-} catch (e) {
-
-if (fb) {
-
-fb.className = "msg";
-
-fb.textContent = "Zalo: 0346064370 hoặc TikTok: @toilanguoithatt";
-
-fb.style.display = "block";
-
-}
-
-}
-
-}
-
-
-
-function closeNapModal() { document.getElementById("napModalBackdrop").style.display = "none"; }
-
-function closePassModal() { document.getElementById("passModalBackdrop").style.display = "none"; } window.updateSelectedPkgSummary = function () {
-
-const sumEl = document.getElementById("selectedPkgSummary");
-
-const totalEl = document.getElementById("selectedPkgTotal");
-
-const btnEl = document.getElementById("buySelectedPkgBtn");
-
-const qtyInput = document.getElementById("selectedPkgQtyInput");
-
-
-
-const list = Array.isArray(window.__productsCache) ? window.__productsCache : [];
-
-const stocks = window.__stockMap || {};
-
-const selId = window.__selectedProductId || "";
-
-const prod = list.find(function (p) { return p.id === selId; });
-
-
-
-if (!prod || !sumEl || !totalEl || !qtyInput) {
-
-if (sumEl) sumEl.textContent = "Chưa chọn gói";
-
-if (totalEl) totalEl.textContent = "0đ";
-
-if (btnEl && !window.__isPurchasing) btnEl.disabled = true;
-
-return;
-
-}
-
-
-
-const st = Number(stocks[prod.id] || 0);
-
-let qty = Math.floor(Number(qtyInput.value || 1));
-
-if (!Number.isFinite(qty) || qty < 1) qty = 1;
-
-if (st > 0 && qty > st) qty = st;
-
-if (qty > 240) qty = 240;
-
-qtyInput.value = String(qty);
-
-
-
-sumEl.textContent = prod.name + " x" + qty;
-
-totalEl.textContent = (prod.price * qty).toLocaleString("vi-VN") + "đ";
-
-if (btnEl && !window.__isPurchasing) btnEl.disabled = st === 0;
-
-};
-
-
-
-function switchTab(tabName) {
-
-if ((tabName === "admin" || tabName === "import") && typeof window.canOpenAdminTab === "function" && !window.canOpenAdminTab()) return;
-
-["buy", "keys", "history", "top", "import", "admin"].forEach(function (t) {
-
-const btn = document.getElementById("tabBtn_" + t);
-
-const panel = document.getElementById("tabPanel_" + t);
-
-if (btn) btn.classList.toggle("active", t === tabName);
-
-if (panel) panel.style.display = (t === tabName) ? "block" : "none";
-
-});
-
-if (tabName === "keys" && typeof window.loadOrders === "function") window.loadOrders();
-
-if (tabName === "history" && typeof window.loadBalanceHistory === "function") window.loadBalanceHistory();
-
-if (tabName === "top" && typeof window.loadLeaderboard === "function") window.loadLeaderboard(false);
-
-if (tabName === "import" && typeof window.onOpenImportTab === "function") window.onOpenImportTab();
-
-if (tabName === "admin" && typeof window.onOpenAdminTab === "function") window.onOpenAdminTab();
-
-}
-
-
-
-function openKeyModal(productName, keyText, purchasedAtText) {
-
-latestModalKeyText = formatKeysOnePerLine(keyText);
-
-document.getElementById("keyModalMeta").textContent = productName + " • " + purchasedAtText;
-
-document.getElementById("keyModalCode").textContent = latestModalKeyText;
-
-document.getElementByI
+  const LAG_SNOOZE_KEY = "htheanh_lag_notice_until_2h";
+  const PRICING_STORAGE_KEY = "htheanh_shop_pricing_v1";
+  const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+  let latestModalKeyText = "";
+  window.__productsCache = [];
+  window.__stockMap = {};
+  window.__selectedProductId = "";
+  window.__isPurchasing = false;
+  window.__bulkUnitPrice = 500;
+  window.__bulkMinQty = 20;
+  window.__ctvUnitPrice = 330;
+
+  function formatKeysOnePerLine(rawText) {
+    const cleaned = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+    if (!cleaned) return "";
+    return cleaned.split(/\s*\|\s*|\s*,\s*|\n+/).map(function (s) { return s.trim(); }).filter(Boolean).join("\n");
+  }
+
+  window.addEventListener("error", function (ev) {
+    const errEl = document.getElementById("globalErrBox");
+    if (errEl && ev && ev.message) {
+      errEl.textContent = "Lỗi trang: " + ev.message;
+      errEl.style.display = "block";
+    }
+  });
+
+  function initLagNotice() {
+    const box = document.getElementById("lagNoticeBox");
+    if (!box) return;
+    const snoozeUntil = Number(localStorage.getItem(LAG_SNOOZE_KEY) || "0");
+    box.style.display = Date.now() < snoozeUntil ? "none" : "block";
+  }
+  function closeLagNotice() { document.getElementById("lagNoticeBox").style.display = "none"; }
+  function snoozeLagNotice2h() { localStorage.setItem(LAG_SNOOZE_KEY, String(Date.now() + TWO_HOURS_MS)); closeLagNotice(); }
+
+  function getNapAccountLabel() {
+    const rawName = String(window.__activeDepositUser || document.getElementById("profileDisplayName")?.textContent || "user").trim();
+    return rawName || "user";
+  }
+
+  function refreshNapModalInfo() {
+    const memoEl = document.getElementById("napMemoBox");
+    if (memoEl) memoEl.textContent = "Tài khoản: " + getNapAccountLabel();
+  }
+
+  async function copyNapContact() {
+    const textToCopy = "Zalo: 0346064370 | TikTok: @toilanguoithatt | Tài khoản: " + getNapAccountLabel();
+    const fb = document.getElementById("napFeedback");
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(textToCopy);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      if (fb) {
+        fb.className = "msg";
+        fb.textContent = "Đã copy thông tin liên hệ nạp tiền!";
+        fb.style.display = "block";
+      }
+    } catch (e) {
+      if (fb) {
+        fb.className = "msg";
+        fb.textContent = "Zalo: 0346064370 hoặc TikTok: @toilanguoithatt";
+        fb.style.display = "block";
+      }
+    }
+  }
+
+  function closeNapModal() { document.getElementById("napModalBackdrop").style.display = "none"; }
+  function closePassModal() { document.getElementById("passModalBackdrop").style.display = "none"; }
+
+  window.updateSelectedPkgSummary = function () {
+    const sumEl = document.getElementById("selectedPkgSummary");
+    const totalEl = document.getElementById("selectedPkgTotal");
+    const btnEl = document.getElementById("buySelectedPkgBtn");
+    const qtyInput = document.getElementById("selectedPkgQtyInput");
+
+    const list = Array.isArray(window.__productsCache) ? window.__productsCache : [];
+    const stocks = window.__stockMap || {};
+    const selId = window.__selectedProductId || "";
+    const prod = list.find(function (p) { return p.id === selId; });
+
+    if (!prod || !sumEl || !totalEl || !qtyInput) {
+      if (sumEl) sumEl.textContent = "Chưa chọn gói";
+      if (totalEl) totalEl.textContent = "0đ";
+      if (btnEl && !window.__isPurchasing) btnEl.disabled = true;
+      return;
+    }
+
+    const st = Number(stocks[prod.id] || 0);
+    let qty = Math.floor(Number(qtyInput.value || 1));
+    if (!Number.isFinite(qty) || qty < 1) qty = 1;
+    if (st > 0 && qty > st) qty = st;
+    if (qty > 240) qty = 240;
+    qtyInput.value = String(qty);
+
+    sumEl.textContent = prod.name + " x" + qty;
+    totalEl.textContent = (prod.price * qty).toLocaleString("vi-VN") + "đ";
+    if (btnEl && !window.__isPurchasing) btnEl.disabled = st === 0;
+  };
+
+  function switchTab(tabName) {
+    if ((tabName === "admin" || tabName === "import") && typeof window.canOpenAdminTab === "function" && !window.canOpenAdminTab()) return;
+    ["buy", "keys", "history", "top", "import", "admin"].forEach(function (t) {
+      const btn = document.getElementById("tabBtn_" + t);
+      const panel = document.getElementById("tabPanel_" + t);
+      if (btn) btn.classList.toggle("active", t === tabName);
+      if (panel) panel.style.display = (t === tabName) ? "block" : "none";
+    });
+    if (tabName === "keys" && typeof window.loadOrders === "function") window.loadOrders();
+    if (tabName === "history" && typeof window.loadBalanceHistory === "function") window.loadBalanceHistory();
+    if (tabName === "top" && typeof window.loadLeaderboard === "function") window.loadLeaderboard(false);
+    if (tabName === "import" && typeof window.onOpenImportTab === "function") window.onOpenImportTab();
+    if (tabName === "admin" && typeof window.onOpenAdminTab === "function") window.onOpenAdminTab();
+  }
+
+  function openKeyModal(productName, keyText, purchasedAtText) {
+    latestModalKeyText = formatKeysOnePerLine(keyText);
+    document.getElementById("keyModalMeta").textContent = productName + " • " + purchasedAtText;
+    document.getElementById("keyModalCode").textContent = latestModalKeyText;
+    document.getElementById("keyModalBackdrop").style.display = "flex";
+  }
+  function closeKeyModal() { document.getElementById("keyModalBackdrop").style.display = "none"; }
+
+  async function copyTextToClipboard(text) {
+    const formatted = formatKeysOnePerLine(text);
+    if (!formatted) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(formatted);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = formatted; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta); return ok;
+    } catch (e) { return false; }
+  }
+
+  async function copyModalKey() {
+    const ok = await copyTextToClipboard(latestModalKeyText);
+    alert(ok ? "Đã copy key (mỗi key 1 dòng)!" : "Hãy giữ tay để copy mã key.");
+  }
+
+  async function copyOrderKey(encodedKey) {
+    const ok = await copyTextToClipboard(decodeURIComponent(encodedKey || ""));
+    if (ok && typeof window.showToastGlobal === "function") window.showToastGlobal("Đã copy mã key (mỗi key 1 dòng)!");
+  }
+
+  ["loginUser", "registerUser", "changeUserPassword", "logoutUser", "adminSaveSpecialPricing"].forEach(function (fnName) {
+    if (typeof window[fnName] !== "function") {
+      window[fnName] = function () {
+        const fb = document.getElementById("authFeedback");
+        if (fb) { fb.className = "err"; fb.textContent = "Đang khởi tạo hệ thống, vui lòng thử lại sau 1 giây."; fb.style.display = "block"; }
+      };
+    }
+  });
+
+  initLagNotice();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+    signOut, onAuthStateChanged, updatePassword, EmailAuthProvider, reauthenticateWithCredential
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
+    collection, getDocs, query, where, limit, serverTimestamp, runTransaction, writeBatch, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA06iDqbxW5JGK3wYTKnG45BiJWvgZC5HU",
+    authDomain: "htheanh-real.firebaseapp.com",
+    projectId: "htheanh-real",
+    storageBucket: "htheanh-real.firebasestorage.app",
+    messagingSenderId: "679370583353",
+    appId: "1:679370583353:web:dbf4fea310f5e08f370ce8",
+    measurementId: "G-296WHXVZ4V"
+  };
+
+  const ROOT_ADMIN_EMAIL = "htheanh817@gmail.com";
+  const INTERNAL_DOMAIN = "htheanh.shop";
+  const BULK_PRODUCT_ID = "bulk_400";
+  const CTV_PRODUCT_ID = "ctv_330";
+  const KEY_TTL_DAYS = 30;
+  const KEY_TTL_MS = KEY_TTL_DAYS * 24 * 60 * 60 * 1000;
+  const MAX_KEYS_PER_TX = 240;
+
+  let bulkMinQty = 20;
+  let bulkUnitPrice = 500;
+  let ctvUnitPrice = 330;
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentUser = null;
+  let currentDisplayName = "";
+  let currentIsAdmin = false;
+  let currentIsCtv = false;
+  let currentBalance = 0;
+  let currentTotalDeposited = 0;
+  let productsCache = [];
+  let stockMap = {};
+  let selectedProductId = "";
+  let isPurchasing = false;
+  let isAddingBalance = false;
+  let isImportingKeys = false;
+  let unsubUserDoc = null;
+  let leaderboardCacheHtml = "";
+  let leaderboardCacheAt = 0;
+
+  function getCleanUsername(rawInput, fallbackEmail) {
+    const raw = String(rawInput || "").trim();
+    if (raw) return raw.includes("@") ? raw.split("@")[0] : raw;
+    const fb = String(fallbackEmail || "user").trim();
+    return fb.includes("@") ? fb.split("@")[0] : fb;
+  }
+
+  function syncSharedState() {
+    window.__productsCache = productsCache;
+    window.__stockMap = stockMap;
+    window.__selectedProductId = selectedProductId;
+    window.__isPurchasing = isPurchasing;
+    window.__bulkUnitPrice = bulkUnitPrice;
+    window.__bulkMinQty = bulkMinQty;
+    window.__ctvUnitPrice = ctvUnitPrice;
+    window.__activeDepositUser = currentDisplayName || (currentUser ? getCleanUsername("", currentUser.email) : "user");
+  }
+
+  function applySpecialPricingUI() {
+    const bulkFmt = bulkUnitPrice.toLocaleString("vi-VN");
+    const ctvFmt = ctvUnitPrice.toLocaleString("vi-VN");
+
+    const bulkTitle = document.getElementById("bulkCardTitle");
+    const bulkMinLbl = document.getElementById("bulkMinQtyLabel");
+    const bulkInput = document.getElementById("bulkQtyInput");
+    const ctvTitle = document.getElementById("ctvCardTitle");
+    const buyCtvBtn = document.getElementById("buyCtvBtn");
+    const impBulkLbl = document.getElementById("importBulkPriceLabel");
+    const impCtvLbl = document.getElementById("importCtvPriceLabel");
+
+    if (bulkTitle) bulkTitle.textContent = "📦 Mua Tùy Chọn (" + bulkFmt + "đ/key)";
+    if (bulkMinLbl) bulkMinLbl.textContent = String(bulkMinQty);
+    if (bulkInput) {
+      bulkInput.min = String(bulkMinQty);
+      bulkInput.placeholder = "Nhập số lượng key (tối thiểu " + bulkMinQty + " key)";
+    }
+    if (ctvTitle) ctvTitle.textContent = "⭐ Mua Key CTV (" + ctvFmt + "đ/key)";
+    if (buyCtvBtn && !isPurchasing) buyCtvBtn.textContent = "Mua Key CTV (" + ctvFmt + "đ/key)";
+    if (impBulkLbl) impBulkLbl.textContent = bulkFmt;
+    if (impCtvLbl) impCtvLbl.textContent = ctvFmt;
+
+    const editBulkPrice = document.getElementById("adminEditBulkPriceInput");
+    const editBulkMin = document.getElementById("adminEditBulkMinQtyInput");
+    const editCtvPrice = document.getElementById("adminEditCtvPriceInput");
+    if (editBulkPrice && document.activeElement !== editBulkPrice) editBulkPrice.value = String(bulkUnitPrice);
+    if (editBulkMin && document.activeElement !== editBulkMin) editBulkMin.value = String(bulkMinQty);
+    if (editCtvPrice && document.activeElement !== editCtvPrice) editCtvPrice.value = String(ctvUnitPrice);
+
+    if (typeof window.updateBulkCalc === "function") window.updateBulkCalc();
+    if (typeof window.updateCtvCalc === "function") window.updateCtvCalc();
+  }
+
+  function loadLocalPricingFallback() {
+    try {
+      const raw = localStorage.getItem(PRICING_STORAGE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Number(d.bulkUnitPrice) > 0) bulkUnitPrice = Math.round(Number(d.bulkUnitPrice));
+      if (Number.isInteger(Number(d.bulkMinQty)) && Number(d.bulkMinQty) >= 1) bulkMinQty = Number(d.bulkMinQty);
+      if (Number(d.ctvUnitPrice) > 0) ctvUnitPrice = Math.round(Number(d.ctvUnitPrice));
+    } catch (e) {}
+  }
+
+  function startRealtimePricing() {
+    loadLocalPricingFallback();
+    syncSharedState();
+    applySpecialPricingUI();
+
+    onSnapshot(doc(db, "settings", "shop_pricing"), function (snap) {
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        const bPrice = Number(d.bulkUnitPrice);
+        const bMin = Number(d.bulkMinQty);
+        const cPrice = Number(d.ctvUnitPrice);
+        if (Number.isFinite(bPrice) && bPrice > 0) bulkUnitPrice = Math.round(bPrice);
+        if (Number.isInteger(bMin) && bMin >= 1) bulkMinQty = bMin;
+        if (Number.isFinite(cPrice) && cPrice > 0) ctvUnitPrice = Math.round(cPrice);
+        try {
+          localStorage.setItem(PRICING_STORAGE_KEY, JSON.stringify({ bulkUnitPrice, bulkMinQty, ctvUnitPrice }));
+        } catch (e) {}
+      }
+      syncSharedState();
+      applySpecialPricingUI();
+    }, function () {
+      applySpecialPricingUI();
+    });
+  }
+
+  function isRootAdmin() { return Boolean(currentUser && currentUser.email === ROOT_ADMIN_EMAIL); }
+  function isAdmin() { return Boolean(currentUser && (isRootAdmin() || currentIsAdmin)); }
+  function canBuyCtv() { return Boolean(isAdmin() || currentIsCtv); }
+
+  function getCurrentWeekKey() {
+    const now = new Date();
+    const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    return d.getUTCFullYear() + "-W" + String(weekNo).padStart(2, "0");
+  }
+
+  function requireLoginAction(feedbackId, message) {
+    if (currentUser) return true;
+    showErr(message || "Vui lòng đăng nhập tài khoản để thực hiện thao tác này.", feedbackId || "globalErrBox");
+    const authBox = document.getElementById("authBox");
+    if (authBox) {
+      authBox.style.display = "block";
+      authBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return false;
+  }
+
+  window.openNapModal = function () {
+    syncSharedState();
+    const fb = document.getElementById("napFeedback");
+    if (fb) fb.style.display = "none";
+    refreshNapModalInfo();
+    document.getElementById("napModalBackdrop").style.display = "flex";
+  };
+
+  window.openPassModal = function () {
+    if (!requireLoginAction("globalErrBox", "Vui lòng đăng nhập trước khi đổi mật khẩu.")) return;
+    document.getElementById("oldPassInput").value = "";
+    document.getElementById("newPassInput").value = "";
+    document.getElementById("passFeedback").style.display = "none";
+    document.getElementById("passModalBackdrop").style.display = "flex";
+  };
+
+  window.canOpenAdminTab = function () {
+    if (!currentUser) {
+      switchTab("buy");
+      return requireLoginAction("globalErrBox", "Vui lòng đăng nhập tài khoản Admin.");
+    }
+    if (!isAdmin()) { switchTab("buy"); return false; }
+    return true;
+  };
+
+  function toAuthEmail(rawInput) {
+    const cleaned = String(rawInput || "")
+      .trim().toLowerCase().replace(/\s+/g, "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9._@-]/g, "");
+    if (!cleaned) return "";
+    return cleaned.includes("@") ? cleaned : (cleaned + "@" + INTERNAL_DOMAIN);
+  }
+
+  function clearInlineFeedbacks() {
+    document.querySelectorAll(".msg, .err").forEach(function (el) {
+      if (el.id !== "globalErrBox") { el.style.display = "none"; el.textContent = ""; }
+    });
+  }
+
+  function showMsg(text, targetId) {
+    if (!targetId) return;
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    el.className = "msg"; el.textContent = text; el.style.display = "block";
+  }
+
+  function showErr(text, targetId) {
+    const id = targetId || "globalErrBox";
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = "err"; el.textContent = text; el.style.display = "block";
+  }
+
+  window.showToastGlobal = function (text) { alert(text); };
+
+  function getTimestampMs(ts) {
+    if (!ts) return null;
+    if (typeof ts.toMillis === "function") return ts.toMillis();
+    if (typeof ts.seconds === "number") return ts.seconds * 1000;
+    const parsed = new Date(ts).getTime();
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  function formatPurchaseTime(ts) {
+    const ms = getTimestampMs(ts);
+    return ms ? new Date(ms).toLocaleString("vi-VN") : new Date().toLocaleString("vi-VN");
+  }
+
+  function isExpiredKey(data) {
+    const createdMs = getTimestampMs(data && data.createdAt);
+    return createdMs ? ((Date.now() - createdMs) >= KEY_TTL_MS) : false;
+  }
+
+  function formatKeyAgeText(data) {
+    const createdMs = getTimestampMs(data && data.createdAt);
+    if (!createdMs) return "Mới nhập";
+    const daysElapsed = Math.floor(Math.max(0, Date.now() - createdMs) / (24 * 60 * 60 * 1000));
+    return "Đã lưu " + daysElapsed + " ngày • Còn ~" + Math.max(0, KEY_TTL_DAYS - daysElapsed) + " ngày tự xóa";
+  }
+
+  function normalizeKeysLines(rawText) {
+    const cleaned = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+    if (!cleaned) return "";
+    return cleaned.split(/\s*\|\s*|\s*,\s*|\n+/).map(function (s) { return s.trim(); }).filter(Boolean).join("\n");
+  }
+
+  function deduplicateKeyList(lines) {
+    const seen = new Set();
+    const out = [];
+    for (const line of lines) {
+      const k = String(line || "").trim();
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      out.push(k);
+    }
+    return out;
+  }
+
+  function countKeysInText(keyCodeStr) {
+    const lines = normalizeKeysLines(keyCodeStr);
+    return lines ? lines.split("\n").length : 0;
+  }
+
+  function setBuyButtonsBusy(busy, labelText) {
+    window.__isPurchasing = busy;
+    const pkgBtn = document.getElementById("buySelectedPkgBtn");
+    const bulkBtn = document.getElementById("buyBulkBtn");
+    const ctvBtn = document.getElementById("buyCtvBtn");
+    if (pkgBtn) {
+      pkgBtn.disabled = busy;
+      pkgBtn.textContent = busy ? (labelText || "⏳ Đang xuất key...") : "⚡ Mua Key Ngay";
+    }
+    if (bulkBtn) {
+      bulkBtn.disabled = busy;
+      bulkBtn.textContent = busy ? "⏳ Đang xử lý..." : "Mua tùy chọn";
+    }
+    if (ctvBtn) {
+      ctvBtn.disabled = busy;
+      ctvBtn.textContent = busy ? "⏳ Đang xử lý..." : ("Mua Key CTV (" + ctvUnitPrice.toLocaleString("vi-VN") + "đ/key)");
+    }
+  }
+
+  function updateStockBadgesUI() {
+    const bulkCount = stockMap[BULK_PRODUCT_ID] || 0;
+    const ctvCount = stockMap[CTV_PRODUCT_ID] || 0;
+    const bulkBadge = document.getElementById("bulkStockBadge");
+    const ctvBadge = document.getElementById("ctvStockBadge");
+    const impBulk = document.getElementById("importTabBulkStockText");
+    const impCtv = document.getElementById("importTabCtvStockText");
+    if (bulkBadge) bulkBadge.textContent = "Kho sỉ: " + bulkCount + " key";
+    if (ctvBadge) ctvBadge.textContent = "Kho CTV: " + ctvCount + " key";
+    if (impBulk) impBulk.textContent = bulkCount + " key";
+    if (impCtv) impCtv.textContent = ctvCount + " key";
+  }
+
+  function countUnsoldKeysFromSnapshot(unsoldSnap) {
+    const counts = {};
+    const seenByProd = {};
+    const expiredRefs = [];
+    unsoldSnap.forEach(function (d) {
+      const kd = d.data();
+      if (isExpiredKey(kd)) {
+        expiredRefs.push(d.ref);
+        return;
+      }
+      const pid = kd.productId || "";
+      const code = String(kd.code || "").trim();
+      if (!code) return;
+      if (!seenByProd[pid]) seenByProd[pid] = new Set();
+      if (!seenByProd[pid].has(code)) {
+        seenByProd[pid].add(code);
+        counts[pid] = (counts[pid] || 0) + 1;
+      }
+    });
+    return { counts, expiredRefs };
+  }
+
+  async function refreshStockSnapshotOnce() {
+    try {
+      const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false), limit(2500)));
+      const { counts, expiredRefs } = countUnsoldKeysFromSnapshot(unsoldSnap);
+      stockMap = counts;
+      syncSharedState();
+      updateStockBadgesUI();
+      renderProductsUI();
+      if (expiredRefs.length && isAdmin()) {
+        const batch = writeBatch(db);
+        expiredRefs.slice(0, 80).forEach(function (ref) { batch.delete(ref); });
+        batch.commit().catch(function () {});
+      }
+    } catch (e) {
+      updateStockBadgesUI();
+      renderProductsUI();
+    }
+  }
+
+  function startRealtimeCatalog() {
+    onSnapshot(collection(db, "products"), function (prodSnap) {
+      const nextList = [];
+      prodSnap.forEach(function (d) {
+        const p = d.data();
+        nextList.push({
+          id: d.id,
+          name: String(p.name || "Gói Key"),
+          price: Number(p.price || 0)
+        });
+      });
+      nextList.sort(function (a, b) { return a.price - b.price; });
+      productsCache = nextList;
+      syncSharedState();
+      renderProductsUI();
+    }, function (err) {
+      const gridEl = document.getElementById("pkgGridContainer");
+      if (gridEl) gridEl.innerHTML = "<div style='grid-column:1/-1; color:#f87171; font-size:13px;'>Không tải được gói hàng (" + (err && err.code ? err.code : "lỗi kết nối") + ").</div>";
+    });
+    refreshStockSnapshotOnce();
+  }
+
+  function renderProductsUI() {
+    const gridEl = document.getElementById("pkgGridContainer");
+    const selectAdmin = document.getElementById("keyProdSelect");
+    const selectImport = document.getElementById("importPageProdSelect");
+    const prevAdmin = selectAdmin ? selectAdmin.value : "";
+    const prevImport = selectImport ? selectImport.value : "";
+
+    if (!productsCache.length) {
+      selectedProductId = "";
+      syncSharedState();
+      if (gridEl) gridEl.innerHTML = "<div style='grid-column:1/-1; color:#94a3b8; font-size:13px;'>Chưa có gói key nào.</div>";
+      if (selectAdmin) selectAdmin.innerHTML = "<option value=''>-- Chưa có gói --</option>";
+      if (selectImport) selectImport.innerHTML = "<option value=''>-- Chưa có gói --</option>";
+      if (typeof window.updateSelectedPkgSummary === "function") window.updateSelectedPkgSummary();
+      return;
+    }
+
+    if (!selectedProductId || !productsCache.some(function (x) { return x.id === selectedProductId; })) {
+      selectedProductId = productsCache[0].id;
+    }
+    syncSharedState();
+
+    let gridHtml = "";
+    let opts = "";
+    for (let i = 0; i < productsCache.length; i++) {
+      const item = productsCache[i];
+      const st = stockMap[item.id] || 0;
+      const isSel = item.id === selectedProductId ? "selected" : "";
+      gridHtml += `<div class="pkg-tile ${isSel}" data-id="${item.id}" onclick="selectProductTile('${item.id}')"><div class="pkg-tile-name">${item.name}</div><div class="pkg-tile-price">${item.price.toLocaleString("vi-VN")}đ</div><div class="pkg-tile-stock">Còn ${st}</div></div>`;
+      opts += `<option value="${item.id}">${item.name} (${item.price.toLocaleString("vi-VN")}đ)</option>`;
+    }
+    if (gridEl) gridEl.innerHTML = gridHtml;
+    if (selectAdmin) {
+      selectAdmin.innerHTML = opts;
+      if (prevAdmin && Array.from(selectAdmin.options).some(function (o) { return o.value === prevAdmin; })) {
+        selectAdmin.value = prevAdmin;
+      }
+    }
+    if (selectImport) {
+      selectImport.innerHTML = opts;
+      if (prevImport && Array.from(selectImport.options).some(function (o) { return o.value === prevImport; })) {
+        selectImport.value = prevImport;
+      }
+    }
+    if (typeof window.updateSelectedPkgSummary === "function") window.updateSelectedPkgSummary();
+  }
+
+  function formatFriendlyBuyError(err) {
+    const raw = err && err.message ? String(err.message) : String(err || "");
+    const low = raw.toLowerCase();
+    if (low.includes("permission") || low.includes("insufficient")) {
+      return "Lỗi quyền truy cập Firestore — kiểm tra lại Rules.";
+    }
+    if (low.includes("network") || low.includes("failed to fetch") || low.includes("timeout") || low.includes("unavailable")) {
+      return "Đường truyền đang chập chờn — vui lòng thử lại sau vài giây.";
+    }
+    return raw || "Không thể hoàn tất giao dịch lúc này.";
+  }
+
+  async function purchaseKeysFastAtomic({ productId, productTitle, qty, unitPrice, errId, afterSuccessFn }) {
+    if (isPurchasing) return;
+    const curUser = auth.currentUser;
+    if (!curUser) return requireLoginAction(errId, "Vui lòng đăng nhập để mua key.");
+    if (qty > MAX_KEYS_PER_TX) {
+      return showErr("Mỗi lần mua tối đa " + MAX_KEYS_PER_TX + " key.", errId);
+    }
+
+    const totalPrice = qty * unitPrice;
+    if (currentBalance < totalPrice) {
+      return showErr("Số dư không đủ! Cần " + totalPrice.toLocaleString("vi-VN") + "đ.", errId);
+    }
+
+    isPurchasing = true;
+    setBuyButtonsBusy(true, "⏳ Đang xuất " + qty + " key...");
+
+    let released = false;
+    const releaseLock = function (msg) {
+      if (released) return;
+      released = true;
+      clearTimeout(watchdog);
+      isPurchasing = false;
+      setBuyButtonsBusy(false);
+      if (msg) showErr(msg, errId);
+    };
+
+    const watchdog = setTimeout(function () {
+      releaseLock("Đang xử lý lâu hơn dự kiến, đã mở lại nút — kiểm tra Key Của Tôi trước khi bấm mua lại.");
+    }, 18000);
+
+    try {
+      const fastSnap = await getDocs(
+        query(
+          collection(db, "keys"),
+          where("productId", "==", productId),
+          where("sold", "==", false),
+          limit(Math.min(MAX_KEYS_PER_TX, qty + 6))
+        )
+      );
+
+      const candidateRefs = [];
+      const preSeen = new Set();
+      fastSnap.forEach(function (d) {
+        const kd = d.data();
+        const code = String(kd.code || "").trim();
+        if (!isExpiredKey(kd) && code && !preSeen.has(code)) {
+          preSeen.add(code);
+          candidateRefs.push(d.ref);
+        }
+      });
+
+      if (candidateRefs.length < qty) {
+        throw new Error("Kho hiện chỉ còn " + candidateRefs.length + " key chưa bán.");
+      }
+
+      const userRef = doc(db, "users", curUser.uid);
+      const txResult = await runTransaction(db, async function (tx) {
+        const userSnap = await tx.get(userRef);
+        if (!userSnap.exists()) throw new Error("Không tìm thấy tài khoản.");
+        const uData = userSnap.data();
+        const serverBal = Number(uData.balance || 0);
+        if (serverBal < totalPrice) {
+          throw new Error("Số dư không đủ! Cần " + totalPrice.toLocaleString("vi-VN") + "đ.");
+        }
+
+        const picked = [];
+        const seen = new Set();
+        for (let i = 0; i < candidateRefs.length && picked.length < qty; i++) {
+          const ks = await tx.get(candidateRefs[i]);
+          if (!ks.exists()) continue;
+          const kd = ks.data();
+          const code = String(kd.code || "").trim();
+          if (kd.sold === true || isExpiredKey(kd) || !code || seen.has(code)) continue;
+          seen.add(code);
+          picked.push({ ref: ks.ref, code });
+        }
+
+        if (picked.length < qty) {
+          throw new Error("Key vừa có người mua trước, bấm mua lại nhé.");
+        }
+
+        const nextBalance = serverBal - totalPrice;
+        const nowText = new Date().toLocaleString("vi-VN");
+        const boughtCodes = picked.map(function (x) { return x.code; });
+        const curWeek = getCurrentWeekKey();
+        const prevWeeklySpent = (uData.weeklyWeekKey === curWeek) ? Number(uData.weeklySpent || 0) : 0;
+
+        picked.forEach(function (item) {
+          tx.update(item.ref, {
+            sold: true,
+            buyerId: curUser.uid,
+            buyerEmail: curUser.email,
+            soldAt: serverTimestamp()
+          });
+        });
+
+        tx.update(userRef, {
+          balance: nextBalance,
+          totalSpent: Number(uData.totalSpent || 0) + totalPrice,
+          totalKeys: Number(uData.totalKeys || 0) + qty,
+          weeklyWeekKey: curWeek,
+          weeklySpent: prevWeeklySpent + totalPrice
+        });
+
+        tx.set(doc(collection(db, "orders")), {
+          userId: curUser.uid,
+          buyerEmail: curUser.email,
+          productId,
+          productName: productTitle,
+          price: totalPrice,
+          keyCode: boughtCodes.join("\n"),
+          purchasedAtText: nowText,
+          createdAt: serverTimestamp()
+        });
+
+        return { boughtCodes, nextBalance, nowText };
+      });
+
+      if (released) return;
+      releaseLock();
+
+      currentBalance = txResult.nextBalance;
+      leaderboardCacheAt = 0;
+      document.getElementById("statBalance").textContent = currentBalance.toLocaleString("vi-VN") + "đ";
+      await refreshStockSnapshotOnce();
+      showMsg("Mua thành công " + productTitle + " (" + totalPrice.toLocaleString("vi-VN") + "đ)!", errId);
+      openKeyModal(productTitle, txResult.boughtCodes.join("\n"), txResult.nowText);
+      if (typeof afterSuccessFn === "function") afterSuccessFn();
+
+      addDoc(collection(db, "balance_logs"), {
+        userId: curUser.uid,
+        userEmail: curUser.email || "",
+        amount: -totalPrice,
+        balanceAfter: txResult.nextBalance,
+        note: "Mua " + productTitle,
+        timeText: txResult.nowText,
+        createdAt: serverTimestamp()
+      }).catch(function () {});
+    } catch (e) {
+      if (!released) {
+        releaseLock();
+        showErr(formatFriendlyBuyError(e), errId);
+      }
+    }
+  }
+
+  function syncAdminAccessUI() {
+    const adminTabBtn = document.getElementById("tabBtn_admin");
+    const importTabBtn = document.getElementById("tabBtn_import");
+    const adminPanel = document.getElementById("tabPanel_admin");
+    const importPanel = document.getElementById("tabPanel_import");
+    const roleSection = document.getElementById("adminRoleSection");
+    const adminOk = isAdmin();
+    if (adminTabBtn) adminTabBtn.style.display = adminOk ? "inline-block" : "none";
+    if (importTabBtn) importTabBtn.style.display = adminOk ? "inline-block" : "none";
+    if (!adminOk && ((adminPanel && adminPanel.style.display === "block") || (importPanel && importPanel.style.display === "block"))) {
+      switchTab("buy");
+    }
+    if (roleSection) roleSection.style.display = isRootAdmin() ? "block" : "none";
+  }
+
+  function renderProfileAndStats(uData) {
+    if (!currentUser) return;
+    const email = currentUser.email || "user";
+    const displayName = currentDisplayName || getCleanUsername("", email);
+    document.getElementById("avatarCircle").textContent = displayName.charAt(0).toUpperCase();
+    document.getElementById("profileDisplayName").textContent = displayName;
+    document.getElementById("profileEmailSub").textContent = email.endsWith("@" + INTERNAL_DOMAIN) ? ("Tài khoản: " + displayName) : email;
+    document.getElementById("profileRoleBadge").textContent = isRootAdmin() ? "Chủ Hệ Thống" : (isAdmin() ? "Quản Trị Viên" : "Thành viên");
+
+    const ctvBadge = document.getElementById("profileCtvBadge");
+    if (ctvBadge) {
+      ctvBadge.style.display = (currentIsCtv || isAdmin()) ? "inline-block" : "none";
+      ctvBadge.textContent = isAdmin() ? "Admin / CTV" : "CTV";
+    }
+
+    document.getElementById("statBalance").textContent = currentBalance.toLocaleString("vi-VN") + "đ";
+    document.getElementById("statTotalDeposited").textContent = currentTotalDeposited.toLocaleString("vi-VN") + "đ";
+    if (uData && typeof uData.totalSpent === "number") {
+      document.getElementById("statTotalSpent").textContent = Number(uData.totalSpent).toLocaleString("vi-VN") + "đ";
+    }
+    if (uData && typeof uData.totalKeys === "number") {
+      document.getElementById("statTotalKeys").textContent = Number(uData.totalKeys).toLocaleString("vi-VN");
+    }
+  }
+
+  window.selectProductTile = function (productId) {
+    selectedProductId = productId;
+    syncSharedState();
+    document.getElementById("buyPkgFeedback").style.display = "none";
+    document.querySelectorAll(".pkg-tile").forEach(function (el) {
+      el.classList.toggle("selected", el.getAttribute("data-id") === productId);
+    });
+    window.updateSelectedPkgSummary();
+  };
+
+  window.stepSelectedPkgQty = function (delta) {
+    const prod = productsCache.find(function (p) { return p.id === selectedProductId; });
+    const errId = "buyPkgFeedback";
+    if (!prod) return showErr("Vui lòng chọn gói key trước.", errId);
+    const st = stockMap[prod.id] || 0;
+    if (st === 0) return showErr("Gói này hiện đã hết key trong kho.", errId);
+
+    const qtyInput = document.getElementById("selectedPkgQtyInput");
+    const next = Math.floor(Number(qtyInput.value || 1)) + delta;
+    if (next < 1) { qtyInput.value = "1"; window.updateSelectedPkgSummary(); return showErr("Số lượng tối thiểu là 1 key.", errId); }
+    if (next > st) { qtyInput.value = String(st); window.updateSelectedPkgSummary(); return showErr("Kho chỉ còn " + st + " key.", errId); }
+    if (next > MAX_KEYS_PER_TX) { qtyInput.value = String(MAX_KEYS_PER_TX); window.updateSelectedPkgSummary(); return showErr("Tối đa " + MAX_KEYS_PER_TX + " key mỗi lần mua.", errId); }
+    document.getElementById(errId).style.display = "none";
+    qtyInput.value = String(next); window.updateSelectedPkgSummary();
+  };
+
+  window.onSelectedPkgQtyInput = function () {
+    const prod = productsCache.find(function (p) { return p.id === selectedProductId; });
+    const errEl = document.getElementById("buyPkgFeedback");
+    const rawVal = Number(document.getElementById("selectedPkgQtyInput").value);
+    const st = prod ? (stockMap[prod.id] || 0) : 0;
+    if (prod && st > 0 && rawVal > st) showErr("Kho chỉ còn " + st + " key, đã đặt về mức tối đa.", "buyPkgFeedback");
+    else if (errEl) errEl.style.display = "none";
+    window.updateSelectedPkgSummary();
+  };
+
+  window.updateBulkCalc = function () {
+    const qty = Number(document.getElementById("bulkQtyInput").value);
+    const calcEl = document.getElementById("bulkCalcText");
+    document.getElementById("bulkFeedback").style.display = "none";
+    if (!Number.isFinite(qty) || qty <= 0) { calcEl.textContent = "0đ"; return; }
+    let note = "";
+    if (qty < bulkMinQty) note = " (tối thiểu " + bulkMinQty + " key)";
+    else if (qty > MAX_KEYS_PER_TX) note = " (tối đa " + MAX_KEYS_PER_TX + " key/lần)";
+    calcEl.textContent = (qty * bulkUnitPrice).toLocaleString("vi-VN") + "đ" + note;
+  };
+
+  window.updateCtvCalc = function () {
+    const qty = Number(document.getElementById("ctvQtyInput").value);
+    const calcEl = document.getElementById("ctvCalcText");
+    document.getElementById("ctvBuyFeedback").style.display = "none";
+    if (!Number.isFinite(qty) || qty <= 0) { calcEl.textContent = "0đ"; return; }
+    calcEl.textContent = (qty * ctvUnitPrice).toLocaleString("vi-VN") + "đ";
+  };
+
+  window.buySelectedProduct = async function () {
+    clearInlineFeedbacks();
+    const errId = "buyPkgFeedback";
+    if (!requireLoginAction(errId, "Vui lòng đăng nhập để mua key.")) return;
+    const prod = productsCache.find(function (p) { return p.id === selectedProductId; });
+    if (!prod) return showErr("Vui lòng chọn gói key trước.", errId);
+    const qty = Math.floor(Number(document.getElementById("selectedPkgQtyInput").value || 1));
+    if (!Number.isFinite(qty) || qty < 1) return showErr("Số lượng mua tối thiểu là 1 key.", errId);
+
+    await purchaseKeysFastAtomic({
+      productId: prod.id,
+      productTitle: qty > 1 ? (prod.name + " x" + qty) : prod.name,
+      qty,
+      unitPrice: prod.price,
+      errId,
+      afterSuccessFn: function () { document.getElementById("selectedPkgQtyInput").value = "1"; }
+    });
+  };
+
+  window.buyBulkKeys = async function () {
+    clearInlineFeedbacks();
+    const errId = "bulkFeedback";
+    if (!requireLoginAction(errId, "Vui lòng đăng nhập để mua key tùy chọn.")) return;
+    const qty = Number(document.getElementById("bulkQtyInput").value);
+    if (!Number.isInteger(qty) || qty < bulkMinQty || qty > MAX_KEYS_PER_TX) {
+      return showErr("Gói tùy chọn yêu cầu mua từ " + bulkMinQty + " đến " + MAX_KEYS_PER_TX + " key.", errId);
+    }
+
+    await purchaseKeysFastAtomic({
+      productId: BULK_PRODUCT_ID,
+      productTitle: "Gói tùy chọn " + qty + " key (" + bulkUnitPrice.toLocaleString("vi-VN") + "đ/key)",
+      qty,
+      unitPrice: bulkUnitPrice,
+      errId,
+      afterSuccessFn: function () { document.getElementById("bulkQtyInput").value = ""; window.updateBulkCalc(); }
+    });
+  };
+
+  window.buyCtvKeys = async function () {
+    clearInlineFeedbacks();
+    const errId = "ctvBuyFeedback";
+    if (!requireLoginAction(errId, "Vui lòng đăng nhập để mua key CTV.")) return;
+    if (!canBuyCtv()) return showErr("Gói Key CTV (" + ctvUnitPrice.toLocaleString("vi-VN") + "đ/key) chỉ dành cho CTV!", errId);
+    const qty = Number(document.getElementById("ctvQtyInput").value);
+    if (!Number.isInteger(qty) || qty < 1) return showErr("Vui lòng nhập số lượng key nguyên từ 1 trở lên.", errId);
+
+    await purchaseKeysFastAtomic({
+      productId: CTV_PRODUCT_ID,
+      productTitle: "Gói CTV " + qty + " key (" + ctvUnitPrice.toLocaleString("vi-VN") + "đ/key)",
+      qty,
+      unitPrice: ctvUnitPrice,
+      errId,
+      afterSuccessFn: function () { document.getElementById("ctvQtyInput").value = ""; window.updateCtvCalc(); }
+    });
+  };
+
+  async function ensureUserDoc(user, preferredUsername) {
+    const userRef = doc(db, "users", user.uid);
+    const snap = await getDoc(userRef);
+    const cleanName = getCleanUsername(preferredUsername, user.email);
+    const curWeek = getCurrentWeekKey();
+
+    if (!snap.exists()) {
+      const initData = {
+        username: cleanName,
+        email: user.email || "",
+        balance: 0,
+        totalSpent: 0,
+        totalKeys: 0,
+        totalDeposited: 0,
+        weeklyWeekKey: curWeek,
+        weeklySpent: 0,
+        isAdmin: user.email === ROOT_ADMIN_EMAIL,
+        isCtv: false,
+        createdAt: serverTimestamp()
+      };
+      await setDoc(userRef, initData);
+      return { id: user.uid, ...initData };
+    }
+
+    const d = snap.data();
+    const patch = {};
+    if (!d.username) patch.username = cleanName;
+    if (!d.email && user.email) patch.email = user.email;
+    if (typeof d.totalDeposited !== "number") patch.totalDeposited = 0;
+    if (typeof d.totalSpent !== "number") patch.totalSpent = 0;
+    if (typeof d.totalKeys !== "number") patch.totalKeys = 0;
+    if (typeof d.isCtv !== "boolean") patch.isCtv = false;
+    if (user.email === ROOT_ADMIN_EMAIL && d.isAdmin !== true) patch.isAdmin = true;
+    if (Object.keys(patch).length) await updateDoc(userRef, patch);
+    return { id: user.uid, ...d, ...patch };
+  }
+
+  function applyUserDataState(uData) {
+    currentDisplayName = getCleanUsername(uData.username, currentUser ? currentUser.email : "");
+    currentBalance = Number(uData.balance || 0);
+    currentTotalDeposited = Number(uData.totalDeposited || 0);
+    currentIsCtv = Boolean(uData.isCtv);
+    currentIsAdmin = Boolean(uData.isAdmin || (currentUser && currentUser.email === ROOT_ADMIN_EMAIL));
+    syncSharedState();
+    syncAdminAccessUI();
+    renderProfileAndStats(uData);
+  }
+
+  function attachUserListener(uid) {
+    if (typeof unsubUserDoc === "function") {
+      unsubUserDoc();
+      unsubUserDoc = null;
+    }
+    unsubUserDoc = onSnapshot(doc(db, "users", uid), function (snap) {
+      if (!snap.exists() || !currentUser) return;
+      applyUserDataState(snap.data());
+    });
+  }
+
+  window.loginUser = async function () {
+    clearInlineFeedbacks();
+    const rawUser = document.getElementById("emailInput").value.trim();
+    const pass = document.getElementById("passInput").value;
+    const email = toAuthEmail(rawUser);
+    if (!email || !pass) return showErr("Vui lòng nhập tên tài khoản và mật khẩu.", "authFeedback");
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      const uData = await ensureUserDoc(cred.user, rawUser);
+      currentUser = cred.user;
+      applyUserDataState(uData);
+      attachUserListener(cred.user.uid);
+    } catch (e) {
+      showErr("Đăng nhập thất bại: kiểm tra lại tài khoản hoặc mật khẩu.", "authFeedback");
+    }
+  };
+
+  window.registerUser = async function () {
+    clearInlineFeedbacks();
+    const rawUser = document.getElementById("emailInput").value.trim();
+    const pass = document.getElementById("passInput").value;
+    const email = toAuthEmail(rawUser);
+    if (!email) return showErr("Tên tài khoản không hợp lệ.", "authFeedback");
+    if (!pass || pass.length < 6) return showErr("Mật khẩu phải có ít nhất 6 ký tự.", "authFeedback");
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      const uData = await ensureUserDoc(cred.user, rawUser);
+      currentUser = cred.user;
+      applyUserDataState(uData);
+      attachUserListener(cred.user.uid);
+    } catch (e) {
+      const msg = e && e.code === "auth/email-already-in-use"
+        ? "Tên tài khoản này đã được đăng ký."
+        : ("Đăng ký thất bại: " + (e && e.message ? e.message : "lỗi hệ thống"));
+      showErr(msg, "authFeedback");
+    }
+  };
+
+  window.changeUserPassword = async function () {
+    const fbId = "passFeedback";
+    const el = document.getElementById(fbId);
+    if (el) { el.style.display = "none"; el.textContent = ""; }
+    if (!currentUser || !currentUser.email) return showErr("Vui lòng đăng nhập lại.", fbId);
+    const oldPass = document.getElementById("oldPassInput").value;
+    const newPass = document.getElementById("newPassInput").value;
+    if (!oldPass || !newPass || newPass.length < 6) {
+      return showErr("Nhập đủ mật khẩu cũ và mật khẩu mới (tối thiểu 6 ký tự).", fbId);
+    }
+    try {
+      const cred = EmailAuthProvider.credential(currentUser.email, oldPass);
+      await reauthenticateWithCredential(currentUser, cred);
+      await updatePassword(currentUser, newPass);
+      closePassModal();
+      showToastGlobal("Đổi mật khẩu thành công!");
+    } catch (e) {
+      showErr("Mật khẩu cũ không đúng hoặc không thể đổi mật khẩu.", fbId);
+    }
+  };
+
+  window.logoutUser = async function () {
+    if (typeof unsubUserDoc === "function") {
+      unsubUserDoc();
+      unsubUserDoc = null;
+    }
+    await signOut(auth);
+  };
+
+  window.loadOrders = async function () {
+    const box = document.getElementById("ordersList");
+    if (!box) return;
+    if (!currentUser) {
+      box.innerHTML = "Vui lòng đăng nhập để xem key đã mua.";
+      return;
+    }
+    box.innerHTML = "Đang tải danh sách key...";
+    const snap = await getDocs(query(collection(db, "orders"), where("userId", "==", currentUser.uid), limit(80)));
+    const rows = [];
+    snap.forEach(function (d) { rows.push(d.data()); });
+    rows.sort(function (a, b) { return (getTimestampMs(b.createdAt) || 0) - (getTimestampMs(a.createdAt) || 0); });
+    if (!rows.length) {
+      box.innerHTML = "<div style='color:#94a3b8; font-size:13px;'>Bạn chưa mua key nào.</div>";
+      return;
+    }
+    box.innerHTML = rows.map(function (o) {
+      const cleanKey = normalizeKeysLines(o.keyCode || "");
+      const keyCount = countKeysInText(cleanKey);
+      const timeStr = o.purchasedAtText || formatPurchaseTime(o.createdAt);
+      const encodedKey = encodeURIComponent(cleanKey);
+      return `<div class="item"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><b>${o.productName || "Gói Key"}</b><span style="color:#fb7185; font-weight:700;">${Number(o.price || 0).toLocaleString("vi-VN")}đ</span></div><div style="font-size:12px; color:#94a3b8; margin-top:2px;">${timeStr} • ${keyCount} key</div><div class="key-box">${cleanKey}</div><button class="green" style="margin-top:8px;" onclick="copyOrderKey('${encodedKey}')">📋 Copy Key</button></div>`;
+    }).join("");
+  };
+
+  window.loadBalanceHistory = async function () {
+    const box = document.getElementById("balanceHistoryList");
+    if (!box) return;
+    if (!currentUser) {
+      box.innerHTML = "Vui lòng đăng nhập để xem lịch sử biến động số dư.";
+      return;
+    }
+    box.innerHTML = "Đang tải lịch sử...";
+    const snap = await getDocs(query(collection(db, "balance_logs"), where("userId", "==", currentUser.uid), limit(80)));
+    const rows = [];
+    snap.forEach(function (d) { rows.push(d.data()); });
+    rows.sort(function (a, b) { return (getTimestampMs(b.createdAt) || 0) - (getTimestampMs(a.createdAt) || 0); });
+    if (!rows.length) {
+      box.innerHTML = "<div style='color:#94a3b8; font-size:13px;'>Chưa có biến động số dư.</div>";
+      return;
+    }
+    box.innerHTML = rows.map(function (r) {
+      const amt = Number(r.amount || 0);
+      const sign = amt >= 0 ? "+" : "";
+      const colorClass = amt >= 0 ? "c-green" : "c-pink";
+      const tText = r.timeText || formatPurchaseTime(r.createdAt);
+      return `<div class="rank-row"><div><div style="font-weight:700;">${r.note || "Biến động số dư"}</div><div style="font-size:12px; color:#94a3b8;">${tText} • Số dư sau: ${Number(r.balanceAfter || 0).toLocaleString("vi-VN")}đ</div></div><div class="${colorClass}" style="font-weight:800;">${sign}${amt.toLocaleString("vi-VN")}đ</div></div>`;
+    }).join("");
+  };
+
+  window.loadLeaderboard = async function (forceRefresh) {
+    const box = document.getElementById("leaderboardList");
+    if (!box) return;
+    if (!forceRefresh && leaderboardCacheHtml && (Date.now() - leaderboardCacheAt) < 30000) {
+      box.innerHTML = leaderboardCacheHtml;
+      return;
+    }
+    box.innerHTML = "Đang tải bảng xếp hạng tuần...";
+    const curWeek = getCurrentWeekKey();
+    const snap = await getDocs(query(collection(db, "users"), limit(200)));
+    const list = [];
+    snap.forEach(function (d) {
+      const u = d.data();
+      const spent = (u.weeklyWeekKey === curWeek) ? Number(u.weeklySpent || 0) : 0;
+      if (spent > 0) {
+        list.push({
+          name: getCleanUsername(u.username, u.email),
+          spent,
+          isAdmin: Boolean(u.isAdmin || u.email === ROOT_ADMIN_EMAIL),
+          isCtv: Boolean(u.isCtv)
+        });
+      }
+    });
+    list.sort(function (a, b) { return b.spent - a.spent; });
+    const top10 = list.slice(0, 10);
+    if (!top10.length) {
+      leaderboardCacheHtml = "<div style='color:#94a3b8; font-size:13px;'>Tuần này (" + curWeek + ") chưa có giao dịch nào.</div>";
+      box.innerHTML = leaderboardCacheHtml;
+      leaderboardCacheAt = Date.now();
+      return;
+    }
+    const medals = ["🥇", "🥈", "🥉"];
+    leaderboardCacheHtml = top10.map(function (item, idx) {
+      const badge = item.isAdmin
+        ? "<span class='admin-badge'>ADMIN</span>"
+        : (item.isCtv ? "<span class='ctv-badge'>CTV</span>" : "");
+      return `<div class="rank-row"><div class="rank-buyer"><span>${medals[idx] || ("#" + (idx + 1))}</span><span>${item.name}</span>${badge}</div><div class="c-yellow" style="font-weight:800;">${item.spent.toLocaleString("vi-VN")}đ</div></div>`;
+    }).join("");
+    box.innerHTML = leaderboardCacheHtml;
+    leaderboardCacheAt = Date.now();
+  };
+
+  async function resolveUserDocByIdentifier(rawIdent) {
+    const cleaned = String(rawIdent || "").trim();
+    if (!cleaned) return null;
+    const lower = cleaned.toLowerCase();
+    const authMail = toAuthEmail(cleaned);
+    const snap = await getDocs(query(collection(db, "users"), limit(500)));
+    let match = null;
+    snap.forEach(function (d) {
+      if (match) return;
+      const data = d.data() || {};
+      const uName = String(data.username || "").toLowerCase();
+      const mail = String(data.email || "").toLowerCase();
+      if (d.id === cleaned || uName === lower || mail === lower || (authMail && mail === authMail)) {
+        match = { ref: d.ref, id: d.id, data };
+      }
+    });
+    return match;
+  }
+
+  async function refreshAdminRoleLists() {
+    const adminBox = document.getElementById("adminListBox");
+    const ctvBox = document.getElementById("ctvListBox");
+    if (!adminBox && !ctvBox) return;
+    const snap = await getDocs(query(collection(db, "users"), limit(500)));
+    const admins = [];
+    const ctvs = [];
+    snap.forEach(function (d) {
+      const u = d.data() || {};
+      const label = getCleanUsername(u.username, u.email);
+      if (u.isAdmin || u.email === ROOT_ADMIN_EMAIL) admins.push(`<span class="ctv-chip">🛡️ ${label}</span>`);
+      if (u.isCtv) ctvs.push(`<span class="ctv-chip">⭐ ${label}</span>`);
+    });
+    if (adminBox) adminBox.innerHTML = admins.length ? admins.join("") : "Chưa có Admin nào.";
+    if (ctvBox) ctvBox.innerHTML = ctvs.length ? ctvs.join("") : "Chưa có CTV nào.";
+  }
+
+  let adminKeysCache = { pkg: [], bulk: [], ctv: [] };
+
+  function renderAdminKeyBucket(bucket, listElId, searchId) {
+    const listEl = document.getElementById(listElId);
+    const searchEl = document.getElementById(searchId);
+    if (!listEl) return;
+    const kw = (searchEl ? searchEl.value : "").trim().toLowerCase();
+    const items = (adminKeysCache[bucket] || []).filter(function (k) {
+      return !kw || k.code.toLowerCase().includes(kw);
+    });
+    if (!items.length) {
+      listEl.innerHTML = "<div style='color:#94a3b8; font-size:12.5px; margin-top:6px;'>Không có key chưa bán.</div>";
+      return;
+    }
+    listEl.innerHTML = items.map(function (k) {
+      return `<div class="key-row"><div class="key-left"><input type="checkbox" class="key-check" data-bucket="${bucket}" value="${k.id}" /><div><div class="key-code">${k.code}</div><div class="key-age">${k.ageText}</div></div></div></div>`;
+    }).join("");
+  }
+
+  window.filterAdminKeys = function (bucket) {
+    if (bucket === "pkg") renderAdminKeyBucket("pkg", "adminKeysList", "pkgSearchInput");
+    if (bucket === "bulk") renderAdminKeyBucket("bulk", "adminBulkKeysList", "bulkSearchInput");
+    if (bucket === "ctv") renderAdminKeyBucket("ctv", "adminCtvKeysList", "ctvSearchInput");
+  };
+
+  window.toggleSelectAll = function (bucket, checked) {
+    document.querySelectorAll(`.key-check[data-bucket="${bucket}"]`).forEach(function (cb) {
+      cb.checked = Boolean(checked);
+    });
+  };
+
+  window.deleteSelectedKeys = async function (bucket) {
+    if (!isAdmin()) return;
+    const fbMap = { pkg: "adminPkgKeysFeedback", bulk: "adminBulkFeedback", ctv: "adminCtvStockFeedback" };
+    const fbId = fbMap[bucket] || "adminPkgKeysFeedback";
+    const checkedIds = Array.from(document.querySelectorAll(`.key-check[data-bucket="${bucket}"]:checked`)).map(function (cb) { return cb.value; });
+    if (!checkedIds.length) return showErr("Vui lòng chọn ít nhất 1 key để xóa.", fbId);
+    const batch = writeBatch(db);
+    checkedIds.slice(0, 400).forEach(function (id) { batch.delete(doc(db, "keys", id)); });
+    await batch.commit();
+    showMsg("Đã xóa " + checkedIds.length + " key.", fbId);
+    await refreshStockSnapshotOnce();
+    await window.loadAdminKeys();
+  };
+
+  window.loadAdminKeys = async function () {
+    if (!isAdmin()) return;
+    const sel = document.getElementById("keyProdSelect");
+    const prodId = sel ? sel.value : "";
+    const snap = await getDocs(query(collection(db, "keys"), where("sold", "==", false), limit(1500)));
+    const pkgList = [];
+    const bulkList = [];
+    const ctvList = [];
+    snap.forEach(function (d) {
+      const kd = d.data() || {};
+      if (isExpiredKey(kd)) return;
+      const item = { id: d.id, code: String(kd.code || ""), ageText: formatKeyAgeText(kd) };
+      if (kd.productId === BULK_PRODUCT_ID) bulkList.push(item);
+      else if (kd.productId === CTV_PRODUCT_ID) ctvList.push(item);
+      else if (!prodId || kd.productId === prodId) pkgList.push(item);
+    });
+    adminKeysCache = { pkg: pkgList, bulk: bulkList, ctv: ctvList };
+    document.getElementById("adminBulkStockText").textContent = bulkList.length + " key";
+    document.getElementById("adminCtvStockText").textContent = ctvList.length + " key";
+    renderAdminKeyBucket("pkg", "adminKeysList", "pkgSearchInput");
+    renderAdminKeyBucket("bulk", "adminBulkKeysList", "bulkSearchInput");
+    renderAdminKeyBucket("ctv", "adminCtvKeysList", "ctvSearchInput");
+  };
+
+  async function importKeysToBucket(targetProductId, rawText, fbId, btnId) {
+    if (!isAdmin() || isImportingKeys) return;
+    const lines = deduplicateKeyList(normalizeKeysLines(rawText).split("\n").filter(Boolean));
+    if (!targetProductId) return showErr("Vui lòng chọn gói đích.", fbId);
+    if (!lines.length) return showErr("Vui lòng nhập ít nhất 1 mã key.", fbId);
+    isImportingKeys = true;
+    const btn = btnId ? document.getElementById(btnId) : null;
+    if (btn) btn.disabled = true;
+    try {
+      const existingSnap = await getDocs(query(collection(db, "keys"), where("productId", "==", targetProductId), limit(1500)));
+      const existingCodes = new Set();
+      existingSnap.forEach(function (d) {
+        const c = String((d.data() || {}).code || "").trim();
+        if (c) existingCodes.add(c);
+      });
+      const fresh = lines.filter(function (k) { return !existingCodes.has(k); });
+      if (!fresh.length) {
+        showErr("Tất cả key nhập vào đã tồn tại trong kho gói này.", fbId);
+        return;
+      }
+      const batch = writeBatch(db);
+      fresh.slice(0, 400).forEach(function (code) {
+        batch.set(doc(collection(db, "keys")), {
+          productId: targetProductId,
+          code,
+          sold: false,
+          createdAt: serverTimestamp()
+        });
+      });
+      await batch.commit();
+      showMsg("Đã nhập thành công " + fresh.length + " key mới (bỏ qua " + (lines.length - fresh.length) + " key trùng).", fbId);
+      await refreshStockSnapshotOnce();
+      await window.loadAdminKeys();
+    } catch (e) {
+      showErr("Lỗi nhập key: " + (e && e.message ? e.message : e), fbId);
+    } finally {
+      isImportingKeys = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  window.importKeysFromDedicatedTab = async function () {
+    const pid = document.getElementById("importPageProdSelect").value;
+    const txt = document.getElementById("importPageKeysTextarea").value;
+    await importKeysToBucket(pid, txt, "importPagePkgFeedback", "importPagePkgBtn");
+    document.getElementById("importPageKeysTextarea").value = "";
+  };
+
+  window.importBulkFromDedicatedTab = async function () {
+    const txt = document.getElementById("importPageBulkTextarea").value;
+    await importKeysToBucket(BULK_PRODUCT_ID, txt, "importPageBulkFeedback", "importPageBulkBtn");
+    document.getElementById("importPageBulkTextarea").value = "";
+  };
+
+  window.importCtvFromDedicatedTab = async function () {
+    const txt = document.getElementById("importPageCtvTextarea").value;
+    await importKeysToBucket(CTV_PRODUCT_ID, txt, "importPageCtvFeedback", "importPageCtvBtn");
+    document.getElementById("importPageCtvTextarea").value = "";
+  };
+
+  window.adminSaveSpecialPricing = async function () {
+    if (!isAdmin()) return;
+    const bPrice = Number(document.getElementById("adminEditBulkPriceInput").value);
+    const bMin = Number(document.getElementById("adminEditBulkMinQtyInput").value);
+    const cPrice = Number(document.getElementById("adminEditCtvPriceInput").value);
+    if (!Number.isFinite(bPrice) || bPrice <= 0 || !Number.isInteger(bMin) || bMin < 1 || !Number.isFinite(cPrice) || cPrice <= 0) {
+      return showErr("Giá và số lượng tối thiểu phải là số hợp lệ lớn hơn 0.", "adminPricingFeedback");
+    }
+    await setDoc(doc(db, "settings", "shop_pricing"), {
+      bulkUnitPrice: Math.round(bPrice),
+      bulkMinQty: bMin,
+      ctvUnitPrice: Math.round(cPrice),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    showMsg("Đã cập nhật bảng giá mới!", "adminPricingFeedback");
+  };
+
+  window.adminSetAdminRole = async function (enable) {
+    if (!isRootAdmin()) return;
+    const target = await resolveUserDocByIdentifier(document.getElementById("adminRoleTargetInput").value);
+    if (!target) return showErr("Không tìm thấy người dùng này.", "adminRoleFeedback");
+    await updateDoc(target.ref, { isAdmin: Boolean(enable) });
+    showMsg((enable ? "Đã cấp" : "Đã xóa") + " quyền Admin cho " + getCleanUsername(target.data.username, target.data.email), "adminRoleFeedback");
+    await refreshAdminRoleLists();
+  };
+
+  window.adminSetCtvRole = async function (enable) {
+    if (!isAdmin()) return;
+    const target = await resolveUserDocByIdentifier(document.getElementById("ctvTargetInput").value);
+    if (!target) return showErr("Không tìm thấy người dùng này.", "adminCtvFeedback");
+    await updateDoc(target.ref, { isCtv: Boolean(enable) });
+    showMsg((enable ? "Đã thêm" : "Đã gỡ") + " quyền CTV cho " + getCleanUsername(target.data.username, target.data.email), "adminCtvFeedback");
+    await refreshAdminRoleLists();
+  };
+
+  window.adminAddBalance = async function () {
+    if (!isAdmin() || isAddingBalance) return;
+    const amt = Number(document.getElementById("addAmountInput").value);
+    if (!Number.isFinite(amt) || amt === 0) return showErr("Nhập số tiền hợp lệ.", "adminBalFeedback");
+    const target = await resolveUserDocByIdentifier(document.getElementById("targetUserInput").value);
+    if (!target) return showErr("Không tìm thấy người dùng này.", "adminBalFeedback");
+    isAddingBalance = true;
+    try {
+      const nextBal = Number(target.data.balance || 0) + amt;
+      const nextDep = amt > 0 ? (Number(target.data.totalDeposited || 0) + amt) : Number(target.data.totalDeposited || 0);
+      await updateDoc(target.ref, { balance: nextBal, totalDeposited: nextDep });
+      await addDoc(collection(db, "balance_logs"), {
+        userId: target.id,
+        userEmail: target.data.email || "",
+        amount: amt,
+        balanceAfter: nextBal,
+        note: "Admin cộng/trừ số dư",
+        timeText: new Date().toLocaleString("vi-VN"),
+        createdAt: serverTimestamp()
+      });
+      showMsg("Đã cập nhật số dư cho " + getCleanUsername(target.data.username, target.data.email) + " -> " + nextBal.toLocaleString("vi-VN") + "đ", "adminBalFeedback");
+    } finally {
+      isAddingBalance = false;
+    }
+  };
+
+  window.adminResetBalance = async function () {
+    if (!isAdmin()) return;
+    const target = await resolveUserDocByIdentifier(document.getElementById("targetUserInput").value);
+    if (!target) return showErr("Không tìm thấy người dùng này.", "adminBalFeedback");
+    await updateDoc(target.ref, { balance: 0 });
+    showMsg("Đã đặt số dư về 0đ cho " + getCleanUsername(target.data.username, target.data.email), "adminBalFeedback");
+  };
+
+  window.adminDeleteUser = async function () {
+    if (!isAdmin()) return;
+    const target = await resolveUserDocByIdentifier(document.getElementById("targetUserInput").value);
+    if (!target) return showErr("Không tìm thấy người dùng này.", "adminBalFeedback");
+    await deleteDoc(target.ref);
+    showMsg("Đã xóa hồ sơ người dùng " + getCleanUsername(target.data.username, target.data.email), "adminBalFeedback");
+  };
+
+  window.addProduct = async function () {
+    if (!isAdmin()) return;
+    const name = document.getElementById("prodName").value.trim();
+    const price = Number(document.getElementById("prodPrice").value);
+    if (!name || !Number.isFinite(price) || price <= 0) return showErr("Nhập tên gói và giá bán hợp lệ.", "adminProdFeedback");
+    await addDoc(collection(db, "products"), { name, price, createdAt: serverTimestamp() });
+    document.getElementById("prodName").value = "";
+    document.getElementById("prodPrice").value = "";
+    showMsg("Đã thêm gói " + name + "!", "adminProdFeedback");
+  };
+
+  window.deleteCurrentSelectedProduct = async function () {
+    if (!isAdmin()) return;
+    const pid = document.getElementById("keyProdSelect").value;
+    if (!pid) return showErr("Chọn gói cần xóa.", "adminImportFeedback");
+    await deleteDoc(doc(db, "products", pid));
+    showMsg("Đã xóa gói key.", "adminImportFeedback");
+    await refreshStockSnapshotOnce();
+  };
+
+  window.onOpenImportTab = async function () {
+    if (!isAdmin()) return;
+    renderProductsUI();
+    await refreshStockSnapshotOnce();
+  };
+
+  window.onOpenAdminTab = async function () {
+    if (!isAdmin()) return;
+    applySpecialPricingUI();
+    await refreshAdminRoleLists();
+    await window.loadAdminKeys();
+  };
+
+  onAuthStateChanged(auth, async function (user) {
+    currentUser = user || null;
+    if (typeof unsubUserDoc === "function") {
+      unsubUserDoc();
+      unsubUserDoc = null;
+    }
+    if (!user) {
+      currentDisplayName = "";
+      currentIsAdmin = false;
+      currentIsCtv = false;
+      currentBalance = 0;
+      currentTotalDeposited = 0;
+      document.getElementById("authBox").style.display = "block";
+      document.getElementById("avatarCircle").textContent = "K";
+      document.getElementById("profileDisplayName").textContent = "Khách";
+      document.getElementById("profileRoleBadge").textContent = "Chưa đăng nhập";
+      document.getElementById("profileCtvBadge").style.display = "none";
+      document.getElementById("profileEmailSub").textContent = "Xem gói key tự do • Đăng nhập để mua hoặc quản lý";
+      document.getElementById("statBalance").textContent = "0đ";
+      document.getElementById("statTotalSpent").textContent = "0đ";
+      document.getElementById("statTotalKeys").textContent = "0";
+      document.getElementById("statTotalDeposited").textContent = "0đ";
+      syncSharedState();
+      syncAdminAccessUI();
+      return;
+    }
+
+    document.getElementById("authBox").style.display = "none";
+    const uData = await ensureUserDoc(user, "");
+    applyUserDataState(uData);
+    attachUserListener(user.uid);
+  });
+
+  startRealtimePricing();
+  startRealtimeCatalog();
+</script>
+</body>
+</html>
