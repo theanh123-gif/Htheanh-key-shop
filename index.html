@@ -3,174 +3,146 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTHEANH KEY SHOP — Bán Key Tự Động</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>HTHEANH SHOP - Key Tự Động</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
-    .wrap { max-width: 720px; margin: 0 auto; }
-    .card { background: #1e293b; border-radius: 14px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
-    h2 { margin: 0 0 12px; font-size: 19px; color: #38bdf8; }
-    h3 { margin: 0 0 8px; font-size: 15px; color: #e2e8f0; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; margin: 6px 0 10px;
-      border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px;
-    }
-    button {
-      width: 100%; padding: 11px; border: none; border-radius: 8px;
-      background: #0284c7; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 4px;
-    }
-    button:hover { background: #0369a1; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { margin: 0; background: #090b10; color: #f8fafc; padding: 12px; }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .card { background: #131722; border: 1px solid #22283a; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    h1, h2, h3 { margin: 0 0 10px; font-size: 16px; color: #f8fafc; }
+    input, textarea, select, button { width: 100%; padding: 10px 12px; margin: 6px 0; border-radius: 10px; border: 1px solid #2a3146; font-size: 14px; }
+    input, textarea, select { background: #0c0f17; color: #fff; }
+    button { background: #2563eb; color: #fff; font-weight: 700; border: none; cursor: pointer; }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.green { background: #16a34a; }
-    button.green:hover { background: #15803d; }
-    button.purple { background: #9333ea; }
-    button.purple:hover { background: #7e22ce; }
-    button.amber { background: #d97706; color: #fff; }
-    button.amber:hover { background: #b45309; }
+    button.pink { background: #e11d48; }
     button.red { background: #dc2626; }
-    button.red:hover { background: #b91c1c; }
-    button.dark { background: #334155; }
-    button.dark:hover { background: #475569; }
-    button.pink { background: linear-gradient(90deg, #ec4899, #8b5cf6); }
-    button.pink:hover { opacity: 0.94; }
-    .msg { color: #4ade80; font-size: 13px; margin-top: 8px; display: none; }
-    .err { color: #f87171; font-size: 13px; margin-top: 8px; display: none; }
-    .item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .key-box {
-      background: #020617; border: 1px dashed #38bdf8; border-radius: 8px; padding: 10px;
-      font-family: Consolas, monospace; color: #fde047; font-size: 13.5px; margin-top: 8px;
-      white-space: pre-line; word-break: break-all;
-    }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    .stat-box {
-      background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; position: relative;
-    }
-    .stat-label { font-size: 12.5px; color: #94a3b8; margin-bottom: 6px; }
-    .stat-val { font-size: 20px; font-weight: bold; }
-    .c-green { color: #4ade80; }
+    button.amber { background: #d97706; }
+    button.purple { background: #7c3aed; }
+    button.dark { background: #1e2433; border: 1px solid #2e364d; color: #e2e8f0; }
+
+    .profile-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .avatar-circle { width: 42px; height: 42px; border-radius: 50%; background: #e11d48; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #fff; flex-shrink: 0; }
+    .profile-name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .role-badge { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .ctv-badge { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .admin-badge { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.45); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .profile-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .header-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-btns button { width: auto; flex: 1; white-space: nowrap; margin: 0; padding: 8px 10px; font-size: 12.5px; border-radius: 9px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #131722; border: 1px solid #22283a; border-radius: 12px; padding: 12px; position: relative; min-width: 0; }
+    .stat-label { font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .stat-val { font-size: 18px; font-weight: 800; margin-top: 6px; overflow-wrap: anywhere; }
+    .c-green { color: #22c55e; }
     .c-yellow { color: #facc15; }
     .c-pink { color: #fb7185; }
     .c-blue { color: #38bdf8; }
-    .mini-nap-btn {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      width: auto; margin: 0; padding: 6px 12px; font-size: 12.5px; border-radius: 8px; background: #16a34a;
-    }
-    .mini-nap-btn:hover { background: #15803d; }
-    .profile-top { display: flex; align-items: center; gap: 12px; }
-    .avatar-circle {
-      width: 48px; height: 48px; border-radius: 50%; background: #3b82f6;
-      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #fff; flex-shrink: 0;
-    }
-    .profile-name { font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .role-badge { font-size: 11.5px; background: #334155; color: #e2e8f0; padding: 2px 8px; border-radius: 999px; font-weight: normal; }
-    .ctv-badge { font-size: 11px; background: #451a03; color: #fbbf24; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
-    .admin-badge { font-size: 11px; background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
-    .profile-sub { font-size: 13px; color: #94a3b8; margin-top: 3px; }
-    .header-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-    .header-btns button { margin: 0; padding: 10px 8px; font-size: 13.5px; }
-    .tabs-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn {
-      width: auto; flex: 1 1 auto; margin: 0; padding: 10px 12px; font-size: 13px;
-      background: #1e293b; border: 1px solid #334155; color: #cbd5e1; border-radius: 10px;
-    }
-    .tab-btn.active { background: #3b82f6; border-color: #60a5fa; color: #fff; }
-    .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
-    .pkg-tile {
-      background: #172033; border: 1.5px solid #334155; border-radius: 12px;
-      padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.15s;
-    }
-    .pkg-tile:hover { border-color: #64748b; }
-    .pkg-tile.selected { background: #1e293b; border-color: #f43f5e; box-shadow: 0 0 0 1px #f43f5e; }
-    .pkg-tile-name { font-size: 15px; font-weight: bold; color: #f8fafc; }
-    .pkg-tile-price { font-size: 17px; font-weight: 800; color: #fb7185; margin: 4px 0; }
-    .pkg-tile-stock { font-size: 12px; color: #94a3b8; }
-    .qty-row { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; margin-top: 6px; }
-    .qty-row button { margin: 0; padding: 10px 0; font-size: 18px; }
-    .qty-row input { margin: 0; text-align: center; font-weight: bold; }
-    .rank-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; margin-bottom: 8px;
-    }
-    .rank-buyer { font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-    .toolbar button { width: auto; flex: 1; margin: 0; padding: 8px 10px; font-size: 12.5px; }
-    .key-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 8px; background: #111827; border: 1px solid #1f2937; margin-bottom: 6px;
-    }
+    .mini-nap-btn { position: absolute; right: 10px; bottom: 10px; width: auto; margin: 0; padding: 5px 9px; font-size: 11px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+
+    .tabs-bar { display: flex; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #22283a; padding-bottom: 8px; margin-bottom: 12px; }
+    .tab-btn { background: none; border: none; color: #94a3b8; font-size: 13.5px; font-weight: 700; padding: 6px 4px; margin: 0; width: auto; white-space: nowrap; border-radius: 0; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: #fb7185; border-bottom-color: #fb7185; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 380px) { .pkg-grid { grid-template-columns: repeat(2, 1fr); } }
+    .pkg-tile { background: #191e2c; border: 1.5px solid #2a3146; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; }
+    .pkg-tile.selected { background: rgba(225, 29, 72, 0.16); border-color: #fb7185; }
+    .pkg-tile-name { font-size: 13px; font-weight: 700; color: #f8fafc; line-height: 1.3; }
+    .pkg-tile-price { font-size: 13px; font-weight: 800; color: #fb7185; margin-top: 4px; }
+    .pkg-tile-stock { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+    .qty-row { display: flex; align-items: center; gap: 8px; }
+    .qty-row button { width: 42px; height: 40px; margin: 0; padding: 0; font-size: 18px; flex-shrink: 0; }
+    .qty-row input { text-align: center; font-weight: 800; font-size: 15px; height: 40px; margin: 0; }
+    .msg { padding: 10px; border-radius: 10px; background: #14532d; color: #dcfce7; margin-top: 8px; display: none; font-size: 13px; }
+    .err { padding: 10px; border-radius: 10px; background: #7f1d1d; color: #fee2e2; margin-top: 8px; display: none; font-size: 13px; }
+    .item { background: #0c0f17; border: 1px solid #22283a; border-radius: 10px; padding: 12px; margin-top: 8px; }
+    .key-box { background: #06080d; border: 1px dashed #22c55e; padding: 10px; border-radius: 8px; color: #4ade80; font-weight: 700; word-break: break-all; margin-top: 8px; font-family: monospace; white-space: pre-line; line-height: 1.55; font-size: 13px; }
+    .key-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #131722; border: 1px solid #22283a; border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
     .key-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-    .key-check { width: auto; margin: 0; transform: scale(1.15); cursor: pointer; }
-    .key-code { font-family: Consolas, monospace; font-size: 12.5px; color: #fde047; word-break: break-all; }
-    .key-age { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-    .ctv-chip {
-      display: inline-block; background: #172554; border: 1px solid #3b82f6; color: #93c5fd;
-      font-size: 12px; padding: 4px 8px; border-radius: 8px; margin: 0 6px 6px 0;
-    }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
-    }
-    .modal-card {
-      width: 100%; max-width: 440px; background: #1e293b; border: 1px solid #475569;
-      border-radius: 14px; padding: 18px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
-    }
-    .contact-box {
-      background: #0f172a; border: 1px solid #38bdf8; border-radius: 12px;
-      padding: 14px; margin: 12px 0; line-height: 1.65; font-size: 13.5px;
-    }
-    .contact-line { margin-bottom: 6px; color: #e2e8f0; }
-    .contact-line:last-child { margin-bottom: 0; }
-    .lag-notice {
-      background: #172554; border: 1px solid #3b82f6; border-radius: 12px;
-      padding: 12px 14px; margin-bottom: 14px; font-size: 13px; color: #dbeafe;
-    }
-    .lag-notice-actions { display: flex; gap: 8px; margin-top: 10px; }
-    .lag-notice-actions button { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; }
-    #globalErrBox {
-      background: #450a0a; border: 1px solid #ef4444; color: #fecaca;
-      padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; display: none; font-size: 13px;
-    }
-    #shopArea { display: block; }
-    #authBox { display: none; }
-    @media (max-width: 520px) {
-      .header-btns { grid-template-columns: 1fr; }
-      .stats-grid { grid-template-columns: 1fr; }
-    }
+    .key-check { width: auto; margin: 0; }
+    .key-code { font-family: monospace; color: #4ade80; word-break: break-all; font-size: 13px; }
+    .key-age { font-size: 11px; color: #94a3b8; }
+    .toolbar { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+    .toolbar button { width: auto; margin: 0; padding: 7px 10px; font-size: 12px; }
+
+    .lag-notice { background: #451a03; border: 1px solid #f59e0b; color: #fef3c7; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .lag-free-link { display: inline-block; margin-top: 6px; color: #38bdf8; font-weight: 700; font-size: 13px; text-decoration: underline; word-break: break-all; }
+    .lag-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .lag-actions button { margin: 0; padding: 7px 10px; font-size: 12px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+    .modal-card { width: 100%; max-width: 460px; background: #131722; border: 1px solid #fb7185; border-radius: 14px; padding: 16px; max-height: 92vh; overflow-y: auto; }
+    .modal-key-box { background: #06080d; border: 1px dashed #4ade80; border-radius: 10px; padding: 12px; color: #4ade80; font-family: monospace; font-size: 13.5px; font-weight: 700; word-break: break-all; white-space: pre-line; line-height: 1.55; max-height: 230px; overflow-y: auto; margin: 10px 0; }
+    .rank-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid #22283a; font-size: 13.5px; }
+    .rank-row:last-child { border-bottom: none; }
+    .rank-buyer { font-weight: 700; color: #f8fafc; word-break: break-all; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ctv-chip { display: inline-flex; align-items: center; gap: 6px; background: #131722; border: 1px solid #2a3146; border-radius: 999px; padding: 4px 10px; margin: 4px 4px 0 0; font-size: 12px; }
+    .qr-box { background: #0c0f17; border: 1px solid #2a3146; border-radius: 12px; padding: 12px; margin-top: 10px; text-align: center; }
+    .qr-box img { width: 210px; max-width: 100%; height: auto; border-radius: 10px; background: #fff; padding: 6px; display: block; margin: 0 auto 10px; }
+    .bank-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1e2433; font-size: 12.5px; text-align: left; }
+    .bank-line:last-child { border-bottom: none; }
+    .memo-pill { background: #06080d; border: 1px dashed #38bdf8; color: #38bdf8; border-radius: 8px; padding: 8px 10px; font-family: monospace; font-weight: 700; font-size: 13px; margin-top: 8px; word-break: break-all; }
+    .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .preset-row button { margin: 0; padding: 6px; font-size: 12px; }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div id="lagNoticeBox" class="lag-notice" style="display:none;">
-    <div><b>Lưu ý:</b> Nếu thao tác hơi chậm do mạng hoặc trình duyệt, hãy đợi vài giây rồi bấm lại — tránh bấm liên tục nhiều lần.</div>
-    <div class="lag-notice-actions">
-      <button class="dark" onclick="closeLagNotice()">Đã hiểu</button>
-      <button class="dark" onclick="snoozeLagNotice2h()">Ẩn trong 2 giờ</button>
+    <div style="font-weight:700; color:#fbbf24; font-size:14px;">⚠️ Thông báo hệ thống</div>
+    <div style="font-size:13px; margin-top:3px;">Web hơi lag, khi nào thấy trong kho có key mới mua.</div>
+    <div>
+      <a class="lag-free-link" href="https://zalo.me/g/oz94yupjliwjb42fkrnr" target="_blank" rel="noopener noreferrer">
+        🎁 Free key mỗi ngày: https://zalo.me/g/oz94yupjliwjb42fkrnr
+      </a>
+    </div>
+    <div class="lag-actions">
+      <button class="dark" onclick="closeLagNotice()">Đóng</button>
+      <button onclick="snoozeLagNotice2h()">Đóng 2h</button>
     </div>
   </div>
 
   <div id="keyModalBackdrop" class="modal-backdrop">
     <div class="modal-card">
-      <div style="color:#4ade80; font-size:18px; font-weight:800;">🎉 Mua Key Thành Công!</div>
-      <div id="keyModalMeta" style="font-size:12.5px; color:#94a3b8; margin-top:4px;"></div>
-      <div id="keyModalCode" class="key-box" style="font-size:15px; margin:12px 0;"></div>
-      <button class="green" onclick="copyModalKey()">📋 Copy Mã Key</button>
-      <button class="dark" style="margin-top:8px;" onclick="closeKeyModal()">Đóng</button>
+      <div style="color:#4ade80; font-size:17px; font-weight:800;">🎉 Mua Key Thành Công!</div>
+      <div id="keyModalMeta" style="color:#94a3b8; font-size:12.5px; margin-top:4px;"></div>
+      <div id="keyModalCode" class="modal-key-box"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="green" style="margin:0;" onclick="copyModalKey()">📋 Copy Key</button>
+        <button class="dark" style="margin:0;" onclick="closeKeyModal()">Đóng</button>
+      </div>
     </div>
   </div>
 
   <div id="napModalBackdrop" class="modal-backdrop">
-    <div class="modal-card">
-      <div style="color:#4ade80; font-size:18px; font-weight:800;">💬 Liên Hệ Nạp Tiền</div>
-      <div style="font-size:12.5px; color:#94a3b8; margin-top:4px;">
-        Vui lòng nhắn trực tiếp qua Zalo hoặc TikTok để được hỗ trợ nạp số dư nhanh nhất:
+    <div class="modal-card" style="border-color:#22c55e;">
+      <div style="color:#4ade80; font-size:17px; font-weight:800;">💳 Nạp Tiền Tự Động (VietQR)</div>
+      <div style="color:#cbd5e1; font-size:12.5px; line-height:1.45; margin-top:4px;">
+        Quét mã QR hoặc chuyển khoản đúng nội dung để hệ thống tự động cộng số dư.
       </div>
-      <div class="contact-box">
-        <div class="contact-line">📱 <b>Zalo:</b> <span style="color:#38bdf8; font-weight:800;">0346064370</span></div>
-        <div class="contact-line">🎵 <b>TikTok:</b> <span style="color:#fb7185; font-weight:800;">@toilanguoithatt</span></div>
-        <div id="napMemoBox" class="contact-line" style="color:#fde047; font-size:12.5px; margin-top:8px;">Tài khoản: user</div>
+      <div style="margin-top:8px;">
+        <div style="font-size:12px; color:#94a3b8;">Số tiền muốn nạp (VNĐ — để trống nếu tự nhập trên app):</div>
+        <input id="napAmountInput" type="number" min="1000" step="1000" placeholder="VD: 20000" oninput="refreshVietQrModal()" />
+        <div class="preset-row">
+          <button type="button" class="dark" onclick="setNapPresetAmount(10000)">10.000đ</button>
+          <button type="button" class="dark" onclick="setNapPresetAmount(20000)">20.000đ</button>
+          <button type="button" class="dark" onclick="setNapPresetAmount(50000)">50.000đ</button>
+        </div>
       </div>
-      <button class="green" onclick="copyNapContact()">📋 Copy Thông Tin Liên Hệ</button>
-      <button class="dark" style="margin-top:8px;" onclick="closeNapModal()">Đóng</button>
+      <div class="qr-box">
+        <img id="vietQrImg" src="" alt="Mã QR Nạp Tiền ACB" />
+        <div class="bank-line"><span style="color:#94a3b8;">Ngân hàng:</span><b>ACB (Á Châu)</b></div>
+        <div class="bank-line"><span style="color:#94a3b8;">Số tài khoản:</span><b style="color:#38bdf8;">29371581</b></div>
+        <div class="bank-line"><span style="color:#94a3b8;">Chủ tài khoản:</span><b>HOANG THI BICH HUONG</b></div>
+        <div id="napMemoBox" class="memo-pill">NAPTIENWEB user</div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" class="green" style="margin:0;" onclick="copyNapMemo()">📋 Copy Nội Dung</button>
+        <button type="button" class="dark" style="margin:0;" onclick="closeNapModal()">Đóng</button>
+      </div>
       <div id="napFeedback" class="msg"></div>
     </div>
   </div>
@@ -188,6 +160,7 @@
       <div id="passFeedback" class="err"></div>
     </div>
   </div>
+
   <div id="globalErrBox" class="err"></div>
 
   <div id="authBox" class="card">
@@ -246,6 +219,7 @@
       <button id="tabBtn_keys" class="tab-btn" onclick="switchTab('keys')">📋 Danh Sách Key Của Tôi</button>
       <button id="tabBtn_history" class="tab-btn" onclick="switchTab('history')">🕒 Lịch Sử Biến Động Số Dư</button>
       <button id="tabBtn_top" class="tab-btn" onclick="switchTab('top')">🏆 Bảng Xếp Hạng Đua Top</button>
+      <button id="tabBtn_today_nap" class="tab-btn" onclick="switchTab('today_nap')">💳 Hôm Nay Nạp</button>
       <button id="tabBtn_import" class="tab-btn" style="display:none;" onclick="switchTab('import')">📥 Nhập Kho Key</button>
       <button id="tabBtn_admin" class="tab-btn" style="display:none;" onclick="switchTab('admin')">🛡️ Quản lý Admin</button>
     </div>
@@ -271,6 +245,7 @@
         <button id="buySelectedPkgBtn" class="pink" style="margin-top:10px;" onclick="buySelectedProduct()">⚡ Mua Key Ngay</button>
         <div id="buyPkgFeedback" class="err"></div>
       </div>
+
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2 id="bulkCardTitle" style="margin:0;">📦 Mua Tùy Chọn (500đ/key)</h2>
@@ -283,6 +258,7 @@
         <button id="buyBulkBtn" class="green" onclick="buyBulkKeys()">Mua tùy chọn</button>
         <div id="bulkFeedback" class="err"></div>
       </div>
+
       <div class="card" style="border-color:#f59e0b;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <h2 id="ctvCardTitle" style="margin:0; color:#fbbf24;">⭐ Mua Key CTV (330đ/key)</h2>
@@ -315,6 +291,17 @@
       <div class="card">
         <h2>🏆 Bảng Xếp Hạng Đua Top Tuần</h2>
         <div id="leaderboardList">Bấm vào tab để cập nhật bảng xếp hạng...</div>
+      </div>
+    </div>
+
+    <div id="tabPanel_today_nap" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h2 id="todayNapTitle" style="margin:0;">💳 Hôm Nay Ai Đã Nạp</h2>
+          <span id="todayNapTotalBadge" style="font-size:12.5px; background:#14532d; color:#4ade80; padding:4px 10px; border-radius:8px; font-weight:700;">Tổng hôm nay: 0đ</span>
+        </div>
+        <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Tự động reset về 0 khi sang ngày mới (mỗi 1 ngày).</div>
+        <div id="todayNapList" style="margin-top:8px;">Bấm vào tab để xem danh sách nạp hôm nay...</div>
       </div>
     </div>
 
@@ -407,6 +394,7 @@
         <input id="prodPrice" type="number" placeholder="Giá bán VNĐ (VD: 7000)" />
         <button class="green" onclick="addProduct()">+ Thêm gói hàng</button>
         <div id="adminProdFeedback" class="err"></div>
+
         <h3 style="margin-top:16px;">2. Lọc & xóa key chưa bán trong gói</h3>
         <div style="display:flex; gap:8px;">
           <select id="keyProdSelect" onchange="loadAdminKeys()"></select>
@@ -486,25 +474,48 @@
   function closeLagNotice() { document.getElementById("lagNoticeBox").style.display = "none"; }
   function snoozeLagNotice2h() { localStorage.setItem(LAG_SNOOZE_KEY, String(Date.now() + TWO_HOURS_MS)); closeLagNotice(); }
 
-  function getNapAccountLabel() {
+  function getNapDepositTag() {
     const rawName = String(window.__activeDepositUser || document.getElementById("profileDisplayName")?.textContent || "user").trim();
-    return rawName || "user";
+    const cleaned = rawName
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9._-]/g, "");
+    return "NAPTIENWEB " + (cleaned || "user");
   }
 
-  function refreshNapModalInfo() {
+  function refreshVietQrModal() {
+    const imgEl = document.getElementById("vietQrImg");
     const memoEl = document.getElementById("napMemoBox");
-    if (memoEl) memoEl.textContent = "Tài khoản: " + getNapAccountLabel();
+    const amtInput = document.getElementById("napAmountInput");
+    const memo = getNapDepositTag();
+    if (memoEl) memoEl.textContent = memo;
+
+    const rawAmt = amtInput ? Math.floor(Number(amtInput.value || 0)) : 0;
+    const amountQuery = (Number.isFinite(rawAmt) && rawAmt >= 1000) ? ("&amount=" + rawAmt) : "";
+    if (imgEl) {
+      imgEl.src =
+        "https://img.vietqr.io/image/ACB-29371581-compact2.png?accountName=" +
+        encodeURIComponent("HOANG THI BICH HUONG") +
+        "&addInfo=" +
+        encodeURIComponent(memo) +
+        amountQuery;
+    }
   }
 
-  async function copyNapContact() {
-    const textToCopy = "Zalo: 0346064370 | TikTok: @toilanguoithatt | Tài khoản: " + getNapAccountLabel();
+  function setNapPresetAmount(amount) {
+    const amtInput = document.getElementById("napAmountInput");
+    if (amtInput) amtInput.value = String(amount);
+    refreshVietQrModal();
+  }
+
+  async function copyNapMemo() {
+    const memo = getNapDepositTag();
     const fb = document.getElementById("napFeedback");
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(textToCopy);
+        await navigator.clipboard.writeText(memo);
       } else {
         const ta = document.createElement("textarea");
-        ta.value = textToCopy;
+        ta.value = memo;
         ta.style.position = "fixed";
         ta.style.opacity = "0";
         document.body.appendChild(ta);
@@ -515,13 +526,13 @@
       }
       if (fb) {
         fb.className = "msg";
-        fb.textContent = "Đã copy thông tin liên hệ nạp tiền!";
+        fb.textContent = "Đã copy nội dung: " + memo;
         fb.style.display = "block";
       }
     } catch (e) {
       if (fb) {
         fb.className = "msg";
-        fb.textContent = "Zalo: 0346064370 hoặc TikTok: @toilanguoithatt";
+        fb.textContent = "Hãy giữ tay copy nội dung: " + memo;
         fb.style.display = "block";
       }
     }
@@ -562,7 +573,7 @@
 
   function switchTab(tabName) {
     if ((tabName === "admin" || tabName === "import") && typeof window.canOpenAdminTab === "function" && !window.canOpenAdminTab()) return;
-    ["buy", "keys", "history", "top", "import", "admin"].forEach(function (t) {
+    ["buy", "keys", "history", "top", "today_nap", "import", "admin"].forEach(function (t) {
       const btn = document.getElementById("tabBtn_" + t);
       const panel = document.getElementById("tabPanel_" + t);
       if (btn) btn.classList.toggle("active", t === tabName);
@@ -571,6 +582,7 @@
     if (tabName === "keys" && typeof window.loadOrders === "function") window.loadOrders();
     if (tabName === "history" && typeof window.loadBalanceHistory === "function") window.loadBalanceHistory();
     if (tabName === "top" && typeof window.loadLeaderboard === "function") window.loadLeaderboard(false);
+    if (tabName === "today_nap" && typeof window.loadTodayDeposits === "function") window.loadTodayDeposits(false);
     if (tabName === "import" && typeof window.onOpenImportTab === "function") window.onOpenImportTab();
     if (tabName === "admin" && typeof window.onOpenAdminTab === "function") window.onOpenAdminTab();
   }
@@ -675,12 +687,16 @@
   let unsubUserDoc = null;
   let leaderboardCacheHtml = "";
   let leaderboardCacheAt = 0;
+  let todayNapCacheKey = "";
+  let todayNapCacheHtml = "";
+  let todayNapCacheAt = 0;
 
-  function getCleanUsername(rawInput, fallbackEmail) {
-    const raw = String(rawInput || "").trim();
-    if (raw) return raw.includes("@") ? raw.split("@")[0] : raw;
-    const fb = String(fallbackEmail || "user").trim();
-    return fb.includes("@") ? fb.split("@")[0] : fb;
+  function getTodayDateKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
   }
 
   function syncSharedState() {
@@ -790,10 +806,11 @@
   }
 
   window.openNapModal = function () {
+    if (!requireLoginAction("globalErrBox", "Vui lòng đăng nhập trước khi nạp tiền.")) return;
     syncSharedState();
     const fb = document.getElementById("napFeedback");
     if (fb) fb.style.display = "none";
-    refreshNapModalInfo();
+    refreshVietQrModal();
     document.getElementById("napModalBackdrop").style.display = "flex";
   };
 
@@ -821,6 +838,13 @@
       .replace(/[^a-z0-9._@-]/g, "");
     if (!cleaned) return "";
     return cleaned.includes("@") ? cleaned : (cleaned + "@" + INTERNAL_DOMAIN);
+  }
+
+  function getCleanUsername(rawInput, fallbackEmail) {
+    const raw = String(rawInput || "").trim();
+    if (raw) return raw.includes("@") ? raw.split("@")[0] : raw;
+    const fb = String(fallbackEmail || "user").trim();
+    return fb.includes("@") ? fb.split("@")[0] : fb;
   }
 
   function clearInlineFeedbacks() {
@@ -948,21 +972,16 @@
   }
 
   async function refreshStockSnapshotOnce() {
-    try {
-      const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false), limit(2500)));
-      const { counts, expiredRefs } = countUnsoldKeysFromSnapshot(unsoldSnap);
-      stockMap = counts;
-      syncSharedState();
-      updateStockBadgesUI();
-      renderProductsUI();
-      if (expiredRefs.length && isAdmin()) {
-        const batch = writeBatch(db);
-        expiredRefs.slice(0, 80).forEach(function (ref) { batch.delete(ref); });
-        batch.commit().catch(function () {});
-      }
-    } catch (e) {
-      updateStockBadgesUI();
-      renderProductsUI();
+    const unsoldSnap = await getDocs(query(collection(db, "keys"), where("sold", "==", false), limit(2500)));
+    const { counts, expiredRefs } = countUnsoldKeysFromSnapshot(unsoldSnap);
+    stockMap = counts;
+    syncSharedState();
+    updateStockBadgesUI();
+    renderProductsUI();
+    if (expiredRefs.length && isAdmin()) {
+      const batch = writeBatch(db);
+      expiredRefs.slice(0, 80).forEach(function (ref) { batch.delete(ref); });
+      batch.commit().catch(function () {});
     }
   }
 
@@ -981,11 +1000,8 @@
       productsCache = nextList;
       syncSharedState();
       renderProductsUI();
-    }, function (err) {
-      const gridEl = document.getElementById("pkgGridContainer");
-      if (gridEl) gridEl.innerHTML = "<div style='grid-column:1/-1; color:#f87171; font-size:13px;'>Không tải được gói hàng (" + (err && err.code ? err.code : "lỗi kết nối") + ").</div>";
     });
-    refreshStockSnapshotOnce();
+    refreshStockSnapshotOnce().catch(function () {});
   }
 
   function renderProductsUI() {
@@ -1001,7 +1017,7 @@
       if (gridEl) gridEl.innerHTML = "<div style='grid-column:1/-1; color:#94a3b8; font-size:13px;'>Chưa có gói key nào.</div>";
       if (selectAdmin) selectAdmin.innerHTML = "<option value=''>-- Chưa có gói --</option>";
       if (selectImport) selectImport.innerHTML = "<option value=''>-- Chưa có gói --</option>";
-      if (typeof window.updateSelectedPkgSummary === "function") window.updateSelectedPkgSummary();
+      window.updateSelectedPkgSummary();
       return;
     }
 
@@ -1032,7 +1048,7 @@
         selectImport.value = prevImport;
       }
     }
-    if (typeof window.updateSelectedPkgSummary === "function") window.updateSelectedPkgSummary();
+    window.updateSelectedPkgSummary();
   }
 
   function formatFriendlyBuyError(err) {
@@ -1562,6 +1578,64 @@
     leaderboardCacheAt = Date.now();
   };
 
+  window.loadTodayDeposits = async function (forceRefresh) {
+    const box = document.getElementById("todayNapList");
+    const badge = document.getElementById("todayNapTotalBadge");
+    const titleEl = document.getElementById("todayNapTitle");
+    if (!box) return;
+
+    const todayKey = getTodayDateKey();
+    if (titleEl) titleEl.textContent = "💳 Hôm Nay Ai Đã Nạp (" + todayKey + ")";
+
+    if (!forceRefresh && todayNapCacheKey === todayKey && todayNapCacheHtml && (Date.now() - todayNapCacheAt) < 20000) {
+      box.innerHTML = todayNapCacheHtml;
+      return;
+    }
+
+    box.innerHTML = "Đang tải danh sách nạp hôm nay...";
+    const snap = await getDocs(query(collection(db, "balance_logs"), limit(500)));
+    const byUser = new Map();
+    let grandTotal = 0;
+
+    snap.forEach(function (d) {
+      const r = d.data() || {};
+      const amt = Number(r.amount || 0);
+      if (amt <= 0) return;
+      const ms = getTimestampMs(r.createdAt);
+      if (!ms) return;
+      const dt = new Date(ms);
+      const rowKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      if (rowKey !== todayKey) return;
+
+      grandTotal += amt;
+      const uid = String(r.userId || r.userEmail || d.id);
+      const displayUser = getCleanUsername(r.username || "", r.userEmail || uid);
+      const prev = byUser.get(uid) || { name: displayUser, total: 0, lastMs: 0 };
+      prev.total += amt;
+      if (ms > prev.lastMs) prev.lastMs = ms;
+      byUser.set(uid, prev);
+    });
+
+    if (badge) badge.textContent = "Tổng hôm nay: " + grandTotal.toLocaleString("vi-VN") + "đ";
+
+    const rows = Array.from(byUser.values()).sort(function (a, b) { return b.total - a.total; });
+    if (!rows.length) {
+      todayNapCacheKey = todayKey;
+      todayNapCacheHtml = "<div style='color:#94a3b8; font-size:13px;'>Hôm nay (" + todayKey + ") chưa có ai nạp tiền.</div>";
+      box.innerHTML = todayNapCacheHtml;
+      todayNapCacheAt = Date.now();
+      return;
+    }
+
+    todayNapCacheKey = todayKey;
+    todayNapCacheHtml = rows.map(function (item, idx) {
+      const timeStr = new Date(item.lastMs).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+      return `<div class="rank-row"><div class="rank-buyer"><span>#${idx + 1}</span><span>${item.name}</span><span style="font-size:11.5px; color:#94a3b8;">(${timeStr})</span></div><div class="c-green" style="font-weight:800;">+${item.total.toLocaleString("vi-VN")}đ</div></div>`;
+    }).join("");
+    box.innerHTML = todayNapCacheHtml;
+    todayNapCacheAt = Date.now();
+  };
+
   async function resolveUserDocByIdentifier(rawIdent) {
     const cleaned = String(rawIdent || "").trim();
     if (!cleaned) return null;
@@ -1775,6 +1849,7 @@
       await updateDoc(target.ref, { balance: nextBal, totalDeposited: nextDep });
       await addDoc(collection(db, "balance_logs"), {
         userId: target.id,
+        username: getCleanUsername(target.data.username, target.data.email),
         userEmail: target.data.email || "",
         amount: amt,
         balanceAfter: nextBal,
@@ -1782,6 +1857,7 @@
         timeText: new Date().toLocaleString("vi-VN"),
         createdAt: serverTimestamp()
       });
+      todayNapCacheAt = 0;
       showMsg("Đã cập nhật số dư cho " + getCleanUsername(target.data.username, target.data.email) + " -> " + nextBal.toLocaleString("vi-VN") + "đ", "adminBalFeedback");
     } finally {
       isAddingBalance = false;
